@@ -18,8 +18,24 @@ $ source ~/.bash_profile
 ### Android SDKの登録
 + `$ flutter config --android-studio-dir {android_studio_dir}`
 
+### Android SDKのライセンスに同意する
++ `$ flutter doctor --android-licenses`
 
+### Xcode付属のコマンドラインツールの登録
+```
+$ sudo Xcode-select --switch /Applications/Xcode.app/Contents/Developer
+$ sudo xcodebuild -runFirstLaunch
+$ sudo xcodebuild -license // ライセンスに同意
+```
 
 ## プロジェクトの作成
 + `$ flutter create {project_name}`
+
+## プロジェクトのビルド＆実行
++ `$ flutter run your/path/to/project`
+
+## パッケージをインストールする
++ `$ flutter pub add {package_name}`
+
+
 
