@@ -1,0 +1,73 @@
+# 状態管理の基本
+UIは「buildメソッドの戻り値」の結果によって決定され,<br>
+「buildメソッドが状態を参照する」ことで,<br>
+その時点でのUI構築結果を計算する.<br>
+UIを動的に変化させたい場合は,<br>
+状態を変更した上でbuildメソッドを呼び出しなおす(リビルドする)ことで実現する.<br>
+
+## 「宣言的」なUI構築
++ 「UI=f(State)」の考え方に従う.
++ UIは常にbuildメソッドの戻り値によってのみ決定する.
++ すべてのUIパーツに対する操作は一度「状態を表す値の更新」という処理に一本化され, その上でbuildメソッドにより更新後の値が参照され, 画面全体が最新のものになる.
+
+### メリット
++ どのような経緯があったとしても, 状態とbuildメソッドを確認すれば最終的に構築されるUIが明確になる.
++ UIを動的に変更するための経路が, 状態の変更とリビルドに一本化される.
+
+## 状態管理手法
+| 手法 | 公式/3rd |説明 |
+| :-- | :-- | :-- |
+| StatefulWidget | 公式 | - |
+| InheritedWidget | 公式 | - |
+| providerパッケージ | 公式認(3rd) | InheritedWidgetによる状態管理手法をラッピング |
+| riverpotパッケージ | 3rd | 状態管理手法を完全にFlutterの規則から切り離した独自の手法 |
+
+## StatefullWidgetによる状態管理
++ StatufullWidgetを継承したウィジェットクラスは不変なオブジェクト(Stateless)
++ 必ず1対1でStateオブジェクトを生成するメソッドを持つ.
++ buildメソッドはStateオブジェクトが担当する.
++ Stateオブジェクトは, 状態を持つ(可変)であるため任意のフィールドに任意の値を保持, 更新できる.
++ 状態更新時のリビルドを発生させるにはStateオブジェクトが持つsetStateメソッドを呼び出す.
++ setStateメソッドには, 状態を変化させる処理を持った関数オブジェクトを渡す.
+
+```
+// Widgetはいつ何時でも状態を持たない
+class MyWidget extends StatefullWidget {
+  const MyWidget({Key? key}) : super(key: key);
+
+  @override
+  State<MyWidget> createState() => _MyState();
+}
+
+// Stateオブジェクトが状態を持つ
+class _MyState extends State<MyWidget> {
+  // ユーザーが入力した文字列(状態)
+  var inputText = '';
+
+  @override
+  Widget build(BuildContext context) {
+    run MaterialApp(
+        ...
+    );
+  }
+}
+
+~~
+
+// 状態変化
+TextField(
+  onChanged: (text) {
+    // 入力内容が変化するたびに呼び出される
+    inputText = text;
+  }
+),
+
+~~
+
+// 状態更新
+setState(() => {
+
+});
+
+```
+
