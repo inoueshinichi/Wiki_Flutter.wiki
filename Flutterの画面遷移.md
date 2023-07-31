@@ -88,4 +88,19 @@ class SecondPage extends StatelessWidget {
 }
 ```
 
+### モーダルに画面遷移する場合
++ `fullscreenDialog: true`と設定する
+
+```
+Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (context) {
+      return SecondPage();
+    },
+    fullscreenDialog: true
+  ),
+);
+```
+
 ## 2.Named Routes機能の利用
