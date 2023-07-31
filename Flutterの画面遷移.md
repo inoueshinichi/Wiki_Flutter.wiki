@@ -249,3 +249,31 @@ Widget build(BuildContext context) {
   );
 }
 ```
+
+## Navigatorクラスのその他のメソッド
+
+### maybePop()メソッド
++ ルートのスタックが残り1つの場合に役立つメソッド.
++ 残り1つになるまではpopする. 最後の1つの場合は,何もしない.
++ `Navigator.maybePop(context);`
+
+### canPop()メソッド
++ ルートのスタックが残り1つの場合に警告を出したい場合に使える.
+```
+if (!Navigator.canPop(context)) {
+  // TODO 警告表示など
+} else {
+  Navigator.pop(context);
+}
+```
+
+### pushReplacement()メソッド / pushReplacementNamed()メソッド
++ FirstPage -> SecondPage -> ThirdPage と画面遷移するパターンを考える.
++ 「SecondPage -> ThirdPage」の画面遷移時に, pushReplacement()またはpushReplacementNamed()を使用した場合, pop()時にFirstPageに1つ跨ぎで画面遷移が戻る.
++ 画面遷移のルーティングが, 「FirstPage -> SecondPage -> ThirdPage」から「FirstPage -> ThirdPage」に置き換わる.
+
+### popAndPushNamed()メソッド
++ FirstPage -> SecondPage -> ThirdPage　と画面遷移するパターンを考える.
++ 「FirstPage -> SecondPage -> ThirdPage」とThirdPageに遷移後に, `Navigator.popAndPushNamed(context, '/');`とする.
++ UIスタックが「FirstPage -> SecondPage -> FirstPage」となる. (ThirdPageがUIスタックから消える)
+
