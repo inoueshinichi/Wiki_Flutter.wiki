@@ -103,11 +103,13 @@ Navigator.push(
 );
 ```
 
+
 ### 画面間のデータの受け渡し
 + FirstPageからSecondPageにデータを渡す場合, SecondPageのインスタンス化時にコンストラクタに引数を渡す.
 + SecondPageからFirstPageにデータを渡す場合, Navigator.pop()の第2引数にデータを渡す. Navigator.push()メソッドの戻り値から, async/awaitで同期的にデータを受け取る.
 
 #### FirstPage -> SecondPage にデータを渡す
+
 ```
 // FirstPage
 
@@ -132,6 +134,7 @@ class SecondPage extends StatelessWidget {
 ```
 
 #### SecondPage -> FirstPage にデータを渡す
+
 ```
 // SecondPage
 
