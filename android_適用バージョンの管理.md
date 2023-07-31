@@ -2,6 +2,7 @@
 
 ## 参考
 + android minSdkVersion https://it-dxblog.com/flutter-error-min-sdk/
++ 後方互換の破壊 https://blog.mrym.tv/2022/07/flutter-build-error-minsdkversion-and-lint/
 
 
 ### MinSdkVersion 16 エラー
