@@ -13,6 +13,7 @@
 + android/app/build.grandleを編集する
 + 2つの方法が存在する.
 + 方法2.は, 他ライブラリ(e.g. preference_share etc.)での後方性互換で問題が発生するので方法1.を使う.
++ 具体的には, `$ flutter build apk`コマンドを実行すると後方互換のエラーが発生する.
 
 ##### 1. minSdkVersionをハードコーディングで編集
 ```
