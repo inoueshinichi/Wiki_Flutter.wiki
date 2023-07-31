@@ -9,6 +9,7 @@ version: 1.0.0+1 // 書式 [build-name]+[build-number]
 + コマンドでビルドするときに`--build-name`,`--build-number`で上書きできる.
 
 ### 各Platformでの利用のされ方
+
 | Flutter | Android | iOS |
 | :-- | :-- | :-- |
 | build-name | versionName | CFBundleShortVersionString |
