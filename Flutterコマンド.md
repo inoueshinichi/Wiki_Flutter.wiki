@@ -34,10 +34,10 @@ $ sudo xcodebuild -license // ライセンスに同意
 ### オプション
 | オプション | 説明 |
 | :-- | :-- |
-| `-i [swift|objc]` | iosディレクトリでのSwift/Objective-Cサポートの有無. swiftを指定すると`AppDelegate.swift`が生成される. |
-| `-a [kotlin|java]` | androidディレクトリでのKotlin/Javaサポートの有無. kotlinを指定すると`MainActivity.kt`が生成される. |
+| `-i [swift\|objc]` | iosディレクトリでのSwift/Objective-Cサポートの有無. swiftを指定すると`AppDelegate.swift`が生成される. |
+| `-a [kotlin\|java]` | androidディレクトリでのKotlin/Javaサポートの有無. kotlinを指定すると`MainActivity.kt`が生成される. |
 | `--androidX` | androidのsupport librariesでAndroidXを使う. 殆のFlutterライブラリ(Pluginパッケージ)では, AndroidXに対応しているので, オプションをつけることを推奨. |
-| `--org {applicaiton-id}` | AndroidならパッケージやapplicationId, iOSならBundle Identifierとして利用される. e.g. `com.shinichi.inoue` |
+| `--org {app-id}` | AndroidならパッケージやapplicationId, iOSならBundle Identifierとして利用される. e.g. `com.shinichi.inoue` |
 | `--description` | pubspec.yamlのdescriptionやREADME.mdに記述される. |
 
 ## プロジェクトのビルド＆実行
