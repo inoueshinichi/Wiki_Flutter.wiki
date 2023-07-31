@@ -15,6 +15,7 @@
 + Android/iOS用の戻るボタンが自動で付与される.
 
 ### push()
+
 ```
 Navigator.push(
   context,
@@ -29,6 +30,7 @@ Navigator.push(
 
 
 #### 使用例
+
 ```
 // main.dart
 
