@@ -16,12 +16,53 @@
 
 ##### 1. minSdkVersionをハードコーディングで編集
 ```
+// android/app/build.gradle
+
 defaultConfig {
   // TODO: Specify your own unique Application ID (https://~)
   applicationId "com.example.~" // アプリケーションID
   
-  // AndroidSDKの最低サポートバージョン
-  minSdkVersion flutter.minSdkVersion // ← minSdkVersion 23 等に変更
+  // AndroidSDKの最低サポートバージョン (ここを編集)
+  minSdkVersion 23 // flutter.minSdkVersion
+  
+  // AndroidSDKのターゲットバージョン
+  targetSdkVersion flutter.target.SdkVersion
+  
+  // バージョンコード
+  versionCode flutterVersionCode.toInteger()
+
+  // バージョン名
+  versionName flutterVersionName
+
+  // Firebase用
+  multiDexEnabled true 
+}
+```
+
+##### 2. local.properties経由で編集
++ local.propertiesファイルに`k=v`形式でConfig値を設定
++ android/app/build.gradleがlocal.propertiesファイルを読み込むので, 専用変数で, minSdkVersionを設定する
+
+```
+// local.properties
+
+sdk.dir=/Users/inoueshinichi/Library/Android/sdk
+flutter.sdk=/Users/inoueshinichi/Documents/flutter
+flutter.buildMode=release
+flutter.versionName=1.0.0
+flutter.versionCode=1
+flutter.minSdkVersion=23 // 追加
+```
+
+```
+// android/app/build.grandle
+
+defaultConfig {
+  // TODO: Specify your own unique Application ID (https://~)
+  applicationId "com.example.~" // アプリケーションID
+  
+  // AndroidSDKの最低サポートバージョン (ここを編集)
+  minSdkVersion localProperties.getProperty('flutter.minSdkVersion') // flutter.minSdkVersion
   
   // AndroidSDKのターゲットバージョン
   targetSdkVersion flutter.target.SdkVersion
