@@ -2,10 +2,14 @@
 
 ## バージョン管理
 ```
-version: 1.0.0+1
+version: 1.0.0+1 // 書式 [build-name]+[build-number]
 ```
 + メジャー.マイナー.パッチ
 + `+`でビルド番号を指定できる. デフォルトは`1`
 + コマンドでビルドするときに`--build-name`,`--build-number`で上書きできる.
-+ build-nameは, Androidでは**versionName**として, iOSでは**CFBundleShortVersionString**として利用される.
-+ build-numberは, Androidでは**versionCode**として, iOSでは**CFBundleVersion**として利用される.
+
+### 各Platformでの利用のされ方
+| Flutter | Android | iOS |
+| :-- | :-- | :-- |
+| build-name | versionName | CFBundleShortVersionString |
+| build-number | versionCode | CFBundleVersion |
