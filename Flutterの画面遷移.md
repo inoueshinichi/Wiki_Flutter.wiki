@@ -277,3 +277,32 @@ if (!Navigator.canPop(context)) {
 + 「FirstPage -> SecondPage -> ThirdPage」とThirdPageに遷移後に, `Navigator.popAndPushNamed(context, '/');`とする.
 + UIスタックが「FirstPage -> SecondPage -> FirstPage」となる. (ThirdPageがUIスタックから消える)
 
+### pushAndRemoveUntil()メソッド / pushNamedAndRemoveUntil()メソッド
++ FirstPage -> SecondPage -> ThirdPage　と画面遷移するパターンを考える.
++ 「FirstPage -> SecondPage -> ThirdPage」とThirdPageに遷移後に, pushAndRemoveUntil()またはpushNamedAndRemoveUntil()を呼び出す.
++ `Navigator.pushNamedAndRemoveUntil(context, '/', (Route<dynamic> route) => false);`
++ ThirdPageからFirstPageに画面遷移して, UIスタックがFirstPageだけになる(SecondPageとThirdPageが消える)
++ 第3引数には`RoutePredicate`を指定する(クロージャー). このクロージャーの戻り値がbool型で,削除しない条件を指定する. (今回の場合, 必ずfalseを返しているので全部消える)
++ 第3引数で指定したルートまでpopして, 第2引数のルートに遷移する. 
+
+#### 例1
+1. FirstPage -> SecondPage -> ThirdPage -> FourthPage と遷移する. (UIスタック)
+2. FourthPageで`Navigator.pushNamedAndRemoveUntil(context, '/third', ModalRoute.withName('/'));`を実行する.
+3. UIスタックが 「FirstPage -> ThirdPage」になる. (FourthPageからThirdPageに遷移し, ThirdPageより親側の画面の中で, 第3引数でtrueより根に近い画面達が残る.)
+
+#### 例2
+1. FirstPage -> SecondPage -> ThirdPage -> FourthPage と遷移する. (UIスタック)
+2. FourthPageで`Navigator.pushNamedAndRemoveUntil(context, '/third', ModalRoute.withName('/second'));`を実行する.
+3. UIスタックが 「FirstPage -> SecondPage -> ThirdPage」になる.
+
+#### 例3
+1. FirstPage -> SecondPage -> ThirdPage -> FourthPage と遷移する. (UIスタック)
+2. FourthPageで`Navigator.pushNamedAndRemoveUntil(context, '/second', ModalRoute.withName('/'));`を実行する.
+3. UIスタックが 「FirstPage -> SecondPage」になる.
+
+
+### popUntil()メソッド
+1. FirstPage -> SecondPage -> ThirdPage -> FourthPage と遷移する. (UIスタック)
+2. FourthPageで`Navigator.popUntil(context, ModalRoute.withName('/second'));`を実行する.
+3. UIスタックが 「FirstPage -> SecondPage」になる.
+
