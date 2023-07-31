@@ -103,4 +103,56 @@ Navigator.push(
 );
 ```
 
+### 画面間のデータの受け渡し
++ FirstPageからSecondPageにデータを渡す場合, SecondPageのインスタンス化時にコンストラクタに引数を渡す.
++ SecondPageからFirstPageにデータを渡す場合, Navigator.pop()の第2引数にデータを渡す. Navigator.push()メソッドの戻り値から, async/awaitで同期的にデータを受け取る.
+
+#### FirstPage -> SecondPage にデータを渡す
+```
+// FirstPage
+
+Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (context) {
+      return SecondPage('messageFromFirst'); // インスタンス化時のコンストラクタ引数としてデータを渡す
+    },
+    fullscreenDialog: true
+  ),
+);
+
+// SecondPage
+
+class SecondPage extends StatelessWidget {
+  final String messageFromFirst;
+  SecondPage(this.messageFromFirst);
+
+  ...
+}
+```
+
+#### SecondPage -> FirstPage にデータを渡す
+```
+// SecondPage
+
+Navigator.pop<String>(context, 'SecondPageから戻った');
+
+
+// FirstPage
+
+onPressed: () async {
+  var message = await Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) {
+        return SecondPage();
+      },
+      fullscreenDialog: true,
+    ),
+  );
+  print(message);
+},
+```
+
+
 ## 2.Named Routes機能の利用
