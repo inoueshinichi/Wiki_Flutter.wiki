@@ -159,3 +159,93 @@ onPressed: () async {
 
 
 ## 2.Named Routes機能の利用
++ 各画面にURLと同じ記法のパスをつけて管理する.
++ ルーティング定義は1ヶ所で行う.
+
+### ルーティング定義
+
+```
+MaterialApp(
+  initialRoute: '/',
+  routes: {
+    '/': (context) => FirstPage(),
+    '/second': (context) => SecondPage(),
+  },
+);
+```
+
+### FirstPage -> SecondPageは, pushNamed()を使用する
+
+```
+// FirstPage
+
+onPressed: () {
+  Navigator.pushNamed(context, '/second');
+},
+```
+
+### SecondPage -> FirstPageは, pop()を従来どおり使用する
+
+
+### 画面間のデータのデータの受け渡し
++ データを渡す方法は, 1種類.
++ データを受け取る方法は, 2種類.
+
+#### データを渡す方法
++ pushNamed()メソッドのarguments引数でデータを指定
+
+```
+// FirstPage
+
+Navigator.pushNamed(
+  context,
+  '/second',
+  arguments: 'messageFromFirst',
+);
+```
+
+#### データを受け取る方法
+
+##### 1. ModalRouteクラスを使用する
+
+```
+// SecondPage
+
+class SecondPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    var messageFromFirst = ModalRoute.of(context).settings.arguments;
+    print(mesageFromFirst);
+  }
+}
+```
+
+##### 2. onGenerateRouteプロパティを使い, SecondPageのコンストラクタで渡す方法
+
+```
+// App
+
+Widget build(BuildContext context) {
+  return MaterialApp(
+    title: 'Flutter Demo',
+    theme: ThemeData(
+      primarySwatch: Colors.blue,
+    ),
+    initialRoute: '/',
+    routes: {
+      '/': (context) => FirstPage(),
+    },
+    onGenerateRoute: (settings) {
+      if (settings.name == '/second') {
+        var messageFromFirst = settings.arguments;
+        return MaterialPageRoute(
+          builder: (context) {
+            return SecondPage(messageFromFirst);
+          },
+        );
+      }
+      return null;
+    },
+  );
+}
+```
