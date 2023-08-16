@@ -1,8 +1,7 @@
 # iOSアプリのAppleストアへのリリース方法の基本
-+
 
 ## 参考
-+ FlutterでiOS用にビルドするアプリ名を変更する方法 https://dev-yakuza.posstree.com/flutter/app-name/
++ FlutterでビルドするiOSアプリの名前変更 https://dev-yakuza.posstree.com/flutter/app-name/
 
 
 ## iOSアプリのリリース方法
