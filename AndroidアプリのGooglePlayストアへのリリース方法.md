@@ -3,13 +3,15 @@
 
 ## 参考
 + アプリへの署名(Google) https://developer.android.com/studio/publish/app-signing?hl=ja
++ FlutterでビルドするAndroidアプリの名前変更 https://dev-yakuza.posstree.com/flutter/app-name/
 
 ## AndroidアプリのGooglePlayストアへのリリース方法
 1. キーストアとアップロード鍵の生成
 2. アップロード鍵でアプリに署名する (Local環境からGooglePlayストアへのアップロードのための署名)
 3. GooglePlayアプリ署名を設定する (GooglePlayストアからユーザーがアプリをダウンロードするための署名)
-4. アプリをGooglePlayストアにアップロードする
-5. アプリのリリースを準備して公開
+4. Androidアプリ名の変更(デフォルトがRunner)
+5. アプリをGooglePlayストアにアップロードする
+6. アプリのリリースを準備して公開
 
 ### 1. キーストアとアップロード鍵の生成
 + キーストア・・・GooglePlayストアからユーザーがアプリをダウンロードするための署名. Javaキーストアとも言う. (*.jks または *.keystore)
