@@ -170,4 +170,57 @@ String Function(String name) hello = (name) { return `Hello, ${name}!`; };
 print(hello("line"));
 ```
 
+## ジェネレータ
+1. 同期ジェネレータ: Iterable型
+2. 非同期ジェネレータ: Stream型
+
+### ジェネレータのメリット
++ 遅延評価による1つの値生成のためメモリ効率が良い
++ 複雑な処理(繰り返しなど)を効率的に記述できる
+
+### 同期ジェネレータ(Iterable)
+```
+Iterable<int> getRange(int start, int end) async {
+  print('Called getRange()');
+  for (int i = start; i < end; i++) {
+    print('[Before] yield');
+    yield i;
+    print('[After] yield');
+  }
+}
+
+main() {
+  final numbers = getRange(0, 10);
+  for (int val in numbers) {
+    print('before print val');
+    print(val);
+    print('after print val');
+  }
+}
+```
+
+### 非同期ジェネレータ
+```
+// async/awaitを用いる基本パターン
+Future<int> fetchElem(int val) {
+  return Future.delayed(Duration(seconds: 1))
+           .then((_) {
+             return val * 2;
+  });
+}
+
+Stream<int> fetchDouble(int start, int end) async* {
+  for (int i = start; i < end; i++) {
+    yield await fetchElem(i);
+  }
+}
+
+// 再帰を用いるパターン(yield*を用いる)
+Stream<int> fetchDoubleRecursive(int start, int end) async* {
+  if (start < end) {
+    yield await fetchElem(start);
+    yield* fetchDouble(start + 1, end);
+  }
+}
+```
 
