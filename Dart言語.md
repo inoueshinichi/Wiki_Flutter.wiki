@@ -144,18 +144,30 @@ Scrollbar(key: key, child: someWidget);
 ```
 
 ### 引数: オプショナルパラメータ
-'''
+```
 void enableFlags(bool bold, [bool? hidden]) { ... };
 
 enableFlags(true);
 enableFlags(true, true);
-'''
+```
 
 ### 引数: デフォルトパラメータ
-'''
+```
 void enableFlags({bool? bold = false, bool? hidden = false}) { ... };
 
 enableFlags();
-'''
+```
+
+## 匿名関数 = Function型の関数オブジェクト
++ (引数の型 変数名) { return 戻り値; }
+```
+// 型推論
+var hello = (name) { return `Hello, ${name}`; }
+print(hello("dead"));
+
+// 型推論に頼らない
+String Function(String name) hello = (name) { return `Hello, ${name}!`; };
+print(hello("line"));
+```
 
 
