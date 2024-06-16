@@ -1,18 +1,69 @@
 # 画面遷移方法
-+ 2つの方法がある.
-1. Navigatorクラスの利用
-2. Named Routes機能の利用
++ 2つの方法(version)がある.
++ Navigator ver1 
++ Navigator ver2 (> Flutter 3.16.x)
++ Navigator ver1のNamed Routesは, 非推奨 (> Flutter 3.16.x)
 
+## 画面遷移の仕組み
++ 2方式ある
 
-## 1.Navigatorクラスの利用
+### 1. Stack方式
++ Stackに保存されるのは, Route<T>クラスとその派生クラス
++ Route<T>クラスは画面を抽象化したもの.
+
+### 2. URI方式
+
+## Navigator Version1
+1. Navigator: Stack方式
+2. NamedRoutes: URI方式 非推奨 (> Flutter 3.16.x)
+
+### 1. Navigator
 + UIスタック方式
-+ `Navigator.push()`で新しいルートを追加
++ Route<T>は自分でクラスを作成可能だが, ほとんどのシーンでMaterialPageRouteクラスを利用すれば良い.
+
+#### UIスタック方式
+
+##### Navigator.push()とNavigator.pop()
++ 指定画面への遷移と状態の転送
+
+```
+### push
+# 記述パターン1
+await Navigator.push(
+    context,
+    MaterialPageRoute(
+        builder: (context) {
+            return NextTargetPage(props_that_you_want_to_pass);
+        },
+        fullscreenDialog: true or false,
+    ),
+);
+
+## 記述パターン2
+await Navigator.of(context).push(
+    MaterialPageRoute(
+        builder: (context) {
+            return NextTargetPage(props_that_you_want_to_pass);
+        },
+        fullscreenDialog: true or false,
+    ),
+);
+
+### pop
+
+## 記述パターン1
+var result = await Navigator.pop(
+    context,
+);
+
+## 記述パターン2
+var result = await Navigator.of(context).pop();
+```
+
+
 + `Navigator.pop()`で元のルートに戻る
 + `static Future<T> push<T extends Object>(BuildContext context, Route<T> route)`
-+ `Route<T>`は自分でクラスを作成することもできるが, 9割がたMaterialPageRouteクラスを利用すれば良い.
-+ Routeクラスは画面を抽象化したもの.
-+ スタックに保存されるのは, Routeクラス.
-+ Android/iOS用の戻るボタンが自動で付与される.
++ + Android/iOS用の戻るボタンが自動で付与される.
 
 ### push()
 
