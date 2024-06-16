@@ -223,6 +223,37 @@ Stream<int> fetchDoubleRecursive(int start, int end) async* {
   }
 }
 ```
++ 仕様としてストリームが開いている間ずっと値が流れる.
+
+### StreamControllerを用いたStream操作
+```
+var controller = StreamController<int>();
+var stream = controller.stream;
+var subscription_1 = stream.listen(
+    (data) => print(`listen_with_sub1: $data`),
+    onError: (error) { /*エラー処理* print('[ERROR]' sub1 gets error.'},
+    cancelOnError: false,
+    onDone: () { /*完了したときに呼ばれる*/ print('[DONE] sub1 finish listening.'); }
+);
+
+var subscription_2 = stream.listen(
+    (data) => print(`listen_with_sub2: $data`),
+    onError: (error) { /*エラー処理*/ print('[DONE] sub2 gets error.'},
+    cancelOnError: false,
+    onDone: () { /*完了したときに呼ばれる*/ print('[DONE] sub2 finish listening.'); }
+);
+
+// ストリームに値を投入@別のどこかで実行
+controller.sink.add(1);
+
+// 待ち
+await Future.delayed(Duration(seconds: 1));
+subscription_1.cancel();
+subscription_2.cancel();
+
+// ストリームを閉じる
+controller.close();
+```
 
 ## Future
 + 非同期処理の結果を含めた状態を管理するクラス
