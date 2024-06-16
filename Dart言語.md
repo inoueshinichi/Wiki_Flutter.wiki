@@ -30,7 +30,10 @@ String piAsStr = 3.14159.toStringAsFixed(2);
 assert(piAsStr == '3.14');
 ```
 
-## 純粋な順序付きコレクションはListクラスのみ
+# コレクション
++ 純粋な順序つくコレクションはListクラスのみ
+
+## Listクラス
 ```
 // 1
 var list = <int>[];
@@ -53,4 +56,69 @@ print(num_iter); // [0,1,2]
 var str_iter = List<String>.generate(10, (i) => "a" + i.toString());
 print(str_iter); // [a0,a1,a2]
 ```
+
+## Set(LinkedHashSet)クラス
++ デフォルトでは, 順序付き
+```
+// 1
+Set set = {};
+set.add(1000);
+assert(set.elementAt(0) == 1000);
+
+// 2 SetとMapの注意
+Set v1 = const {}; // Set
+var v2 = const {}; // Map
+
+// 3
+Set<String> set_str_1 = const {};
+var set_str_2 = const <String>{};
+
+// エラー
+var set_str_3 = const Set<String>();
+```
+
+## Map(LinkedHashMap)
+```
+// 1
+var map = Map<String, int>();
+map['foo'] = 100;
+assert(map['foo'] == 100);
+
+// 指定がない場合, nullが返る
+assert(map['baz'] == null);
+```
+
+## Runes
++ Dart文字列は一連のUTF-16コード
++ 文字列内で32bitUnicode値を表現する特殊な構文
++ Runes = 4バイト
+
+```
+main() {
+  var clapping = '\{1f44f}'; // 3bytes コードポイント -> Runes
+  print(clapping); // 👏
+  print(clapping.codeUnits);
+  print(clapping.runes.toList());
+
+  Runes input = Runes(
+    '\u{2665} \u{1f605} \u{1f60e} \u{1f47b} \u{1f596} \u{1f44d}');
+
+  print(String.fromCharCodes(input));
+}
+```
+
+## Symbol
++ Flutterでは, Dartのリフレクション機能が使えない.
++ Function.apply()関数で名前付きパラメータを指定する場合に利用できる.
++ Symbolは`#`で始まる
+
+```
+// 1
+var function = (String first, {String second, String third}) { 
+  print(first + second! + third!);
+};
+
+Function.apply(function, ["a"], {#second: "b", #third: "c"});
+```
+
 
