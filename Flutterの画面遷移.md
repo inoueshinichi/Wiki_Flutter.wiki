@@ -66,7 +66,10 @@ Navigator.of(context).pop<String>("戻り値");
 ##### NamedRoutes方式
 + 各画面にURIと同じ記法のパスをつけて管理する.
 + ルーティング定義は, MaterialAppの1カ所で行う.
-
++ データを渡す方法は, 1種類.
++ データを受け取る方法は, 2種類.
++ 1. ModalRouteクラスを使う方法
++ 2. onGenerateRouteプロパティ + コンストラクタ引数
 
 ```
 e.g.
@@ -97,51 +100,12 @@ var ret = await Navigator.of(context).pushNamed(
         "/second_with_args",
         arguments: "This is message from src to dst",
     );
- 
-```
 
+### ModalRouteクラスを使用して引数を受け取る
+var passed_args = ModalRoute.of(context).settings.arguments; 
 
-### SecondPage -> FirstPageは, pop()を従来どおり使用する
-
-
-### 画面間のデータのデータの受け渡し
-+ データを渡す方法は, 1種類.
-+ データを受け取る方法は, 2種類.
-
-#### データを渡す方法
-+ pushNamed()メソッドのarguments引数でデータを指定
-
-```
-// FirstPage
-
-Navigator.pushNamed(
-  context,
-  '/second',
-  arguments: 'messageFromFirst',
-);
-```
-
-#### データを受け取る方法
-
-##### 1. ModalRouteクラスを使用する
-
-```
-// SecondPage
-
-class SecondPage extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    var messageFromFirst = ModalRoute.of(context).settings.arguments;
-    print(mesageFromFirst);
-  }
-}
-```
-
-##### 2. onGenerateRouteプロパティを使い, SecondPageのコンストラクタで渡す方法
-
-```
+### onGenerateRouteプロパティ+コンストラクタ引数
 // App
-
 Widget build(BuildContext context) {
   return MaterialApp(
     title: 'Flutter Demo',
@@ -153,19 +117,20 @@ Widget build(BuildContext context) {
       '/': (context) => FirstPage(),
     },
     onGenerateRoute: (settings) {
-      if (settings.name == '/second') {
-        var messageFromFirst = settings.arguments;
+      if (settings.name == '/second_with_args') {
+        var args_that_you_want_to_pass = settings.arguments;
         return MaterialPageRoute(
           builder: (context) {
-            return SecondPage(messageFromFirst);
+            return SecondPage(args_that_you_want_to_pass);
           },
         );
       }
       return null;
     },
-  );
+  ); // MaterialApp
 }
 ```
+
 
 ## Navigatorクラスのその他のメソッド
 
