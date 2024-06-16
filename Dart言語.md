@@ -121,4 +121,41 @@ var function = (String first, {String second, String third}) {
 Function.apply(function, ["a"], {#second: "b", #third: "c"});
 ```
 
+## 関数
+
+### 引数: 名前付きパラメータ 
+```
+void enableFlags({bool? bold, bool? hidden}) { ... }
+
+enableFlags(bold: true, hidden: false); // bold: true, hidden: false
+enableFlags(bold: true); // bold: true, hidden: null
+```
+
+### 引数: @requiredアノテーション
++ 指定制約をつける
+```
+const Scrollbar({
+  Key key,
+  @required Widget child,
+});
+
+Scrollbar(child: someWidget);
+Scrollbar(key: key, child: someWidget);
+```
+
+### 引数: オプショナルパラメータ
+'''
+void enableFlags(bool bold, [bool? hidden]) { ... };
+
+enableFlags(true);
+enableFlags(true, true);
+'''
+
+### 引数: デフォルトパラメータ
+'''
+void enableFlags({bool? bold = false, bool? hidden = false}) { ... };
+
+enableFlags();
+'''
+
 
