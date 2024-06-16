@@ -224,3 +224,30 @@ Stream<int> fetchDoubleRecursive(int start, int end) async* {
 }
 ```
 
+## Future
++ 非同期処理の結果を含めた状態を管理するクラス
+```
+// 1
+Future<User> fetchUser(int userId) { ... }
+
+// 2 
+Future<Company> fetchCompany(int companyId) { ... }
+
+print('1');
+
+repository.fetchUser(100).then((User user) {
+  // 成功した処理
+  print('3');
+  return repository.fetchCompany(User.companyId);
+}).then((Company company) {
+  // 成功した処理
+  print('4');
+}).catchError((error) {
+  // エラー処理
+  print('4');
+}).whenComplete(() {
+  print('5');
+});
+
+print('2');
+```
