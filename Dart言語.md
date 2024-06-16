@@ -30,3 +30,27 @@ String piAsStr = 3.14159.toStringAsFixed(2);
 assert(piAsStr == '3.14');
 ```
 
+## 純粋な順序付きコレクションはListクラスのみ
+```
+// 1
+var list = <int>[];
+list.add(100);
+list.add(200);
+list[1] = 101;
+assert(list[0] == 100);
+assert(list.elementAt(1) == 101);
+
+// 2
+var list_1 = <int>[];
+var list_2 = List<int>();
+List<int> list_3 = [];
+
+// 3
+var num_iter = Iterable<int>.generate(3).toList();
+print(num_iter); // [0,1,2]
+
+// 4
+var str_iter = List<String>.generate(10, (i) => "a" + i.toString());
+print(str_iter); // [a0,a1,a2]
+```
+
