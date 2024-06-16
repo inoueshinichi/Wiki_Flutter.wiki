@@ -3,6 +3,7 @@
 + Navigator ver1 
 + Navigator ver2 (> Flutter 3.16.x)
 + Navigator ver1のNamed Routesは, 非推奨 (> Flutter 3.16.x)
++ Android/iOS用の戻るボタンが自動で付与される.
 
 ## 画面遷移の仕組み
 + 2方式ある
@@ -22,218 +23,83 @@
 + Route<T>は自分でクラスを作成可能だが, ほとんどのシーンでMaterialPageRouteクラスを利用すれば良い.
 
 #### UIスタック方式
++ StackにRoute投入してをFILOで管理
 
 ##### Navigator.push()とNavigator.pop()
 + 指定画面への遷移と状態の転送
++ push(): static Future<T> push<T extends Object>(BuildContext context, Route<T> route)
++ pop()で元のルートに戻る
++ pop()は, 画面遷移時に変数値の受け渡しがない限り記述しなくて良い(自動でFlutterが行ってくれる)
 
 ```
 ### push
 # 記述パターン1
-await Navigator.push(
-    context,
-    MaterialPageRoute(
-        builder: (context) {
-            return NextTargetPage(props_that_you_want_to_pass);
-        },
-        fullscreenDialog: true or false,
-    ),
-);
+var ret = await Navigator.push(
+              context,
+              MaterialPageRoute(
+              builder: (context) {
+                  return NextTargetPage(props_that_you_want_to_pass);
+              },
+              fullscreenDialog: true or false,
+          ),
+     );
 
 ## 記述パターン2
-await Navigator.of(context).push(
-    MaterialPageRoute(
-        builder: (context) {
-            return NextTargetPage(props_that_you_want_to_pass);
-        },
-        fullscreenDialog: true or false,
-    ),
-);
+var ret = await Navigator.of(context).push(
+        MaterialPageRoute(
+            builder: (context) {
+                return NextTargetPage(props_that_you_want_to_pass);
+            },
+            fullscreenDialog: true or false,
+        ),
+    );
 
 ### pop
 
 ## 記述パターン1
-var result = await Navigator.pop(
-    context,
-);
+Navigator.pop<String>(context, "戻り値");
 
 ## 記述パターン2
-var result = await Navigator.of(context).pop();
+Navigator.of(context).pop<String>("戻り値");
 ```
 
+##### NamedRoutes方式
++ 各画面にURIと同じ記法のパスをつけて管理する.
++ ルーティング定義は, MaterialAppの1カ所で行う.
 
-+ `Navigator.pop()`で元のルートに戻る
-+ `static Future<T> push<T extends Object>(BuildContext context, Route<T> route)`
-+ + Android/iOS用の戻るボタンが自動で付与される.
-
-### push()
 
 ```
-Navigator.push(
-  context,
-  MaterialPageRoute(builder: (context) {
-    return DestinationPage();
-  });
-);
-```
+e.g.
 
-### pop()
-+ 画面遷移時に変数値の受け渡しがない限り記述しなくて良い(自動でFlutterが行ってくれる)
-
-
-#### 使用例
-
-```
-// main.dart
-
-import 'package:flutter/material.dart';
-
-void main() => runApp(MyApp());
-
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      home: FirstPage(),
-    );
-  }
-}
-
-class FirstPage extends StatelessWidget {
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('First Page')),
-      body: Center(
-        child: ElevatedButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) {
-                return SecondPage();
-            }),
-          );
-        },
-        child: Text('Next Page'),
-      ),
-    );
-  }
-}
-
-class SecondPage extends StatelessWidget {
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Second Page')),
-      body: Center(
-        child: ElevatedButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          child: Text('Go back'),
-        ),
-      ),
-    );
-  }
-}
-```
-
-### モーダルに画面遷移する場合
-+ `fullscreenDialog: true`と設定する
-
-```
-Navigator.push(
-  context,
-  MaterialPageRoute(
-    builder: (context) {
-      return SecondPage();
-    },
-    fullscreenDialog: true
-  ),
-);
-```
-
-
-### 画面間のデータの受け渡し
-+ FirstPageからSecondPageにデータを渡す場合, SecondPageのインスタンス化時にコンストラクタに引数を渡す.
-+ SecondPageからFirstPageにデータを渡す場合, Navigator.pop()の第2引数にデータを渡す. Navigator.push()メソッドの戻り値から, async/awaitで同期的にデータを受け取る.
-
-#### FirstPage -> SecondPage にデータを渡す
-
-```
-// FirstPage
-
-Navigator.push(
-  context,
-  MaterialPageRoute(
-    builder: (context) {
-      return SecondPage('messageFromFirst'); // インスタンス化時のコンストラクタ引数としてデータを渡す
-    },
-    fullscreenDialog: true
-  ),
-);
-
-// SecondPage
-
-class SecondPage extends StatelessWidget {
-  final String messageFromFirst;
-  SecondPage(this.messageFromFirst);
-
-  ...
-}
-```
-
-#### SecondPage -> FirstPage にデータを渡す
-
-```
-// SecondPage
-
-Navigator.pop<String>(context, 'SecondPageから戻った');
-
-
-// FirstPage
-
-onPressed: () async {
-  var message = await Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) {
-        return SecondPage();
-      },
-      fullscreenDialog: true,
-    ),
-  );
-  print(message);
-},
-```
-
-
-## 2.Named Routes機能の利用
-+ 各画面にURLと同じ記法のパスをつけて管理する.
-+ ルーティング定義は1ヶ所で行う.
-
-### ルーティング定義
-
-```
+## MaterialApp
 MaterialApp(
   initialRoute: '/',
   routes: {
     '/': (context) => FirstPage(),
     '/second': (context) => SecondPage(),
+    '/second_with_args': (context) => SecondWithArgPage(),
   },
 );
+
+## pushNamed
+
+### 記述パターン1
+var ret = await Navigator.pushNamed(context, "/second");
+var ret = await Navigator.pushNamed(
+        context, 
+        "/second_with_args",
+        arguments: "This is message from src to dst",
+    );
+
+### 記述パターン2
+var ret = await Navigator.of(context).pushNamed("/second");
+var ret = await Navigator.of(context).pushNamed(
+        "/second_with_args",
+        arguments: "This is message from src to dst",
+    );
+ 
 ```
 
-### FirstPage -> SecondPageは, pushNamed()を使用する
-
-```
-// FirstPage
-
-onPressed: () {
-  Navigator.pushNamed(context, '/second');
-},
-```
 
 ### SecondPage -> FirstPageは, pop()を従来どおり使用する
 
