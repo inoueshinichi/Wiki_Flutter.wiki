@@ -15,12 +15,12 @@ UIを動的に変化させたい場合は,<br>
 + UIを動的に変更するための経路が, 状態の変更とリビルドに一本化される.
 
 ## 状態管理手法
-| 手法 | 公式/3rd |説明 |
+| 手法 | 公式/3rd | 説明 |
 | :-- | :-- | :-- |
 | StatefulWidget | 公式 | - |
 | InheritedWidget | 公式 | - |
 | providerパッケージ | 公式認(3rd) | InheritedWidgetによる状態管理手法をラッピング |
-| riverpotパッケージ | 3rd | 状態管理手法を完全にFlutterの規則から切り離した独自の手法 |
+| riverpotパッケージ | 3rd | 状態管理手法を完全にFlutterの規則から切り離した独自の手法. React志向. 日本の開発だとこれが多い. |
 
 ## StatefullWidgetによる状態管理
 + StatufullWidgetを継承したウィジェットクラスは不変なオブジェクト(Stateless)
