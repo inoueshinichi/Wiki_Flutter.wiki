@@ -8,6 +8,13 @@
 ## BuildContext
 + 対応するウィジェットのツリーを管理するインスタンス
 
+## AppBar
+```
+* leading
+* actions
+| ◯ [title] [◯,◯] |
+| [   button    ] |
+```
 
 ## ボタン系
 | 名前 | 機能  | URL |
