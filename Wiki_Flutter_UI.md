@@ -238,6 +238,8 @@ Scaffold(
 | Radio | - | - |
 | Slider | - | - |
 | DropdownButton | 各アイテムはDropdownMenuItemを使う | - |
+| PopupMenuButton | 各アイテムはPopupMenuEntryもしくは派生クラスを使う | - |
+
 
 ## TextField
 ```
@@ -334,6 +336,24 @@ DropdownButton<String>(
     const DropdownMenuItem<String>(value: 'One', child: const Text('One'),
     const DropdownMenuItem<String>(value: 'Two', child: const Text('Two'),
   ],
+)
+```
+
+## PopupMenuButton [:]
+```
+String? _popupValue;
+
+Align(
+  alignment: Alignment.centerRight,
+  child: PopupMenuButton(
+    onSelected: (String? value) => setState(() { _popupValue = value ?? 'No select'; }),
+    itemBuilder: (BuildContext context) {
+      return <PopupMenuEntry<String>>[
+        const PopupMenuItem(child: const Text('One'), value: 'One-value'),
+        const PopupMenuItem(child: const Text('Two'), value: 'Two-value'),
+      ];
+    },
+  ),
 )
 ```
 
