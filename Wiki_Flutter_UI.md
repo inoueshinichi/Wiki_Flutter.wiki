@@ -358,6 +358,17 @@ Align(
 ```
 
 ## ダイアログ系
++ showDialog関数(非同期)を使う.
+```
+// パターン1
+showDialog(...).then<void>(...);
+
+// パターン2
+void def notify() async {
+  await showDialog(...);
+} 
+```
+
 + showDialog関数: `showDialog(...).then<void>(...)`
 | 名前 | 機能  | URL |
 | :-- | :-- | :-- |
