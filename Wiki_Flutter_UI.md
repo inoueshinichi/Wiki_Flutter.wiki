@@ -287,6 +287,17 @@ Slider(
 ) 
 ```
 
+## Radio
+```
+bool? _selected;
+
+Radio<String>(
+  value: 'A',
+  groupValue: _selected!,
+  onChanged: (String? value) { setState(() { _selected = value; }) },
+)
+```
+
 ## ダイアログ系
 + showDialog関数: `showDialog(...).then<void>(...)`
 | 名前 | 機能  | URL |
