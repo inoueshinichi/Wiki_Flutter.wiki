@@ -300,6 +300,24 @@ Radio<String>(
 
 ## DropdownButton
 ```
+DropdownButton<T>(
+  onChanged: () {},
+  value: <T>,
+  style: <TextStyle>,
+  items: <DropdownMenuItem>[...],
+)
+```
+
+### DropdownMenuItem
+```
+DropdownMenuItem<T>(
+  value: <T>,
+  child: <Widget>,
+)
+```
+
+### 例
+```
 // state
 static final _selected = 'One';
 
