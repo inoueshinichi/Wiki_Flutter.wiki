@@ -219,3 +219,8 @@ Navigator.of(context).pushNamedAndRemoveUntil(
 2. FourthPageで`Navigator.popUntil(context, ModalRoute.withName('/second'));`を実行する.
 3. UIスタックが 「FirstPage -> SecondPage」になる.
 
+## Routeクラス
+
+### 継承関係
++ Route <- PageRoute <- MaterialPageRoute
+
