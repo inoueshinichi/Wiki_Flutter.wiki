@@ -57,6 +57,16 @@ Scaffold(
        ),
      ),
     body: ~,
+    bottomNavigationBar: ~,
+)
+```
+
+### BottomNavigationBar
+```
+BottomNavigationBar(
+  currentIndex: <int>,
+  items: <BottomNavigationBarItem>[...],
+  onTap: (int value) { }, // void
 )
 ```
 
