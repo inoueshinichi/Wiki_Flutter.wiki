@@ -11,10 +11,20 @@
 
 ## AppBar
 ```
-* leading
-* actions
-| ◯ [title] [◯,◯] |
-| [   button    ] |
+AppBar(
+  title: <Widget>,
+  leading: <Widget>,
+  actions: <Widget>[...],
+  bottom: <PrefferedSize>
+```
+
+### スタイル
+```
+=================================================
+| [leading] [title] [(action1), (action2), ...] |
+-------------------------------------------------
+| [           bottom <PrefferedSize>          ] |
+=================================================
 ```
 
 ## ボタン系
@@ -36,7 +46,7 @@
 ### ListView
 ```
 ListView(
-  shrinkWrap: bool,
+  shrinkWrap: bool, // 項目によって中身を自動調整するか否か
   padding: <EdgeInsets>,
   children: <Widget>[...],
 )
