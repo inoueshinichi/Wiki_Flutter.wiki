@@ -359,6 +359,25 @@ Align(
 
 ## ダイアログ系
 + showDialog関数(非同期)を使う.
+
+### showDialog
+```
+showDialog(
+  context: <BuildContext>,
+  builder: <WidgetBuilder>, // BuildContextのtypedef(関数エイリアスや関数の引数, 戻り値で利用するもの). Widgetを生成する関数を指定する.
+)
+
+// e.g.
+showDialog(
+  context: context,
+  builder: (BuilderContext context) => AlertDialog(
+    title: Text('Hello!'),
+    content: Text('This is alert dialog'),
+  ),
+);
+```
+
+
 ```
 // パターン1
 showDialog(...).then<void>(...);
