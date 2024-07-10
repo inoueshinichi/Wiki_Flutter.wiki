@@ -162,6 +162,28 @@ TabController(
 + vsyncは, TabBarを実装するWidget(State)クラスに`with SingleTickerCountProvider`でmixinする.
 ```
 
+#### 例
+```
+class _MyTabBarState extends State<MyTabBar>
+  with SingleTickerStateMixin {
+
+  const tabs = <Tab>[
+    Tab(text: 'One'), Tab(text: 'Two', Tab(text: 'Three')
+  ];
+
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(
+      vsync: this, 
+      length: tabs.length,
+   );
+  }
+
+  
+
 ## ドロワー系
 ```
 Drawer(
