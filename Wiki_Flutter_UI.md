@@ -15,7 +15,8 @@ AppBar(
   title: <Widget>,
   leading: <Widget>,
   actions: <Widget>[...],
-  bottom: <PrefferedSize>
+  bottom: <PrefferedSize>,
+)
 ```
 
 ### スタイル
