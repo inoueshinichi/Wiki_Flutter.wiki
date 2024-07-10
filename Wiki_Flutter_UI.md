@@ -398,11 +398,36 @@ void def notify() async {
 } 
 ```
 
-+ showDialog関数: `showDialog(...).then<void>(...)`
+### Dialogクラス
 | 名前 | 機能  | URL |
 | :-- | :-- | :-- |
-| AllertDialog | - | - |
-| SimpleDialog | - | - |
+| Dialog | 基底クラス | - |
+| AllertDialog | アラート | - |
+| SimpleDialog | 通常ダイアログ | - |
+
+#### AlertDialog
+```
+AlertDialog(
+
+)
+```
+
+#### SimpleDialog
+```
+SimpleDialog(
+  title: <Widget>,
+  children: <SimpleDialogOption>[
+    SimpleDialogOption(
+      child: <Widget>,
+      onPressed: () {},
+    ),
+    SimpleDialogOption(
+      child: <Widget>,
+      onPressed: () {},
+    ),
+  ],
+)
+```
 
 ## レイアウト系
 | 名前 | 機能  | URL |
