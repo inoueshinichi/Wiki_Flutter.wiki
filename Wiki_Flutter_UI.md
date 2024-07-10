@@ -18,7 +18,7 @@
 ```
 
 ## ボタン系
-| 名前 | 機能  | URL |
+| Name| Content | URL |
 | :-- | :-- | :-- |
 | TextButton | - | - |
 | ElevatedButton | - | - |
@@ -26,6 +26,87 @@
 | FloatingActionButton | - | - |
 | RawMaterialButton | - | - |
 | PopupMenuButton | PopupMenuEntry, PopupMenuItem | - |
+
+## リスト系
+| Name | Content | URL |
+| :-- | :-- | :-- |
+| ListView | - | - |
+| ListTitle | - | - |
+
+### ListView
+```
+ListView(
+  shrinkWrap: bool,
+  padding: <EdgeInsets>,
+  children: <Widget>[...],
+)
+```
+
+### ListTitle
+```
+ListTitle(
+  leading: <Icon>,
+  title: <Widget>
+  selected: bool,
+  onTap: () => ...,
+  onLongPress: () => ...,
+)
+```
+
+## タブ系
+| Name | Content | URL |
+| :-- | :-- | :-- |
+| Tab | - | - |
+| TabBar | - | - |
+| TabBarView | - | - |
+| TabController | - | - |
+
+```
+          TabBar
+| Tab1 | Tab2 | Tab3 | ... |
+============================
+|                          |
+|                          |
+|         Content          |
+|                          |
+|                          |
+============================
+```
++ TabBarは, AppBarのbottomに設定する
+
+### Tab
+```
+Tab(
+  Text('string'),
+)
+```
+
+### TabBar
+```
+TabBar(
+  controller: <TabController>,
+  tabs: <Tab>[...],
+)
+```
+
+### TabBarView
+```
+TabBarView(
+  controller: <TabController>,
+  children: <Widget>[...],
+)  
+```
+
+### TabController
+```
+TabController(
+  vsync: <TickProvider>, // アニメーションのコールバック呼び出しに関するTickerというクラスを生成する.
+  length: <int> tabBar.length,
+  initialIndex: <int>,
+)
+```
++ vsyncは, TabBarを実装するWidget(State)クラスに`with SingleTickerCountProvider`でmixinする.
+```
 
 ## 入力系
 | 名前 | 機能  | URL |
@@ -67,31 +148,7 @@
 | ButtonNavigationBar | - | - |
 | ButtonNavigationItem | - | - |
 
-## リスト系
-| 名前 | 機能  | URL |
-| :-- | :-- | :-- |
-| ListView | - | - |
-| ListTitle | - | - |
 
-### ListView
-```
-ListView(
-  shrinkWrap: bool,
-  padding: <EdgeInsets>,
-  children: <Widget>[...],
-)
-```
-
-### ListTitle
-```
-ListTitle(
-  leading: <Icon>,
-  title: <Widget>
-  selected: bool,
-  onTap: () => ...,
-  onLongPress: () => ...,
-)
-```
 
 ## SingleChildScrollView
 + 一つのWidgetを内部に持たせるコンテナ.
