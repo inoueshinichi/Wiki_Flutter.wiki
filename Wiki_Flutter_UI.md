@@ -298,6 +298,27 @@ Radio<String>(
 )
 ```
 
+## DropdownButton
+```
+// state
+static final _selected = 'One';
+
+DropdownButton<String>(
+  onChanged: (String? value) { setState(() { _selected = value ?? 'No select'; }) },
+  value: _selected,
+  style: TextStyle(
+    color: Colors.black,
+    fontSize: 28.0,
+    fontWeight: FontWeight.w400, // import 'dart:ui';
+    fontFamily: "Roboto",
+  ),
+  items: <DropdownMenuItem<String>>[
+    const DropdownMenuItem<String>(value: 'One', child: const Text('One'),
+    const DropdownMenuItem<String>(value: 'Two', child: const Text('Two'),
+  ],
+)
+```
+
 ## ダイアログ系
 + showDialog関数: `showDialog(...).then<void>(...)`
 | 名前 | 機能  | URL |
