@@ -274,6 +274,19 @@ Switch(
 )
 ```
 
+## Slider
+```
+double? _value;
+
+Slider(
+  min: 0.0, // double
+  max: 255.0, // double
+  value: _value,
+  divisions: 255, // 分割数: 255なので1ずつ増減する. なしの場合, 実数値の範囲で変化する
+  onChanged: (double? value) { setState(() { if (value != null) { _value = value; } }) },
+) 
+```
+
 ## ダイアログ系
 + showDialog関数: `showDialog(...).then<void>(...)`
 | 名前 | 機能  | URL |
