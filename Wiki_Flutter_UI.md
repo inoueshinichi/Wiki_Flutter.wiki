@@ -239,6 +239,20 @@ Scaffold(
 | Slider | - | - |
 | DropdownButton | 各アイテムはDropdownMenuItemを使う | - |
 
+## TextField
+```
+TextField(
+  controller: <TextFieldController>,
+  style: TextStyle(
+    fontSize: 28.0,
+    color: const Color(0xffFF0000),
+    fontWeight: FontWeight.w400, // import 'dart:ui';
+    fontFamily: "Roboto",
+  ),
+  onChanged: () {},
+)
+```
+
 ## ダイアログ系
 + showDialog関数: `showDialog(...).then<void>(...)`
 | 名前 | 機能  | URL |
