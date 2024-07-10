@@ -160,7 +160,7 @@ TabController(
 )
 ```
 + vsyncは, TabBarを実装するWidget(State)クラスに`with SingleTickerCountProvider`でmixinする.
-```
+
 
 #### 例
 ```
@@ -198,16 +198,19 @@ class _MyTabBarState extends State<MyTabBar>
           controller: _tabController,
           tabs: tabs,
         ),
-     body: TabBar(
+     body: TabBarView(
        controller: _tabController,
        children: tabs.map((Tab tab) {
          return createTabToContent(tab);
        }).toList(),
      ),
+// タブを画面下部に表示するには, bottomNavigationBarにTabBarを埋め込む
+    bottomNavigationBar: Container(
+      color: Colors.blue,
+      child: TabBar(controller: _tabController, tabs: tabs),
     );
   }
-    
-
+}
 ```
 
 ## ドロワー系
