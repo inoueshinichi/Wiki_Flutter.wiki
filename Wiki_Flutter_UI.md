@@ -27,6 +27,39 @@ AppBar(
 =================================================
 ```
 
+### AppBarの例
+```
+Scaffold(
+  appBar: AppBar(
+    title: Text('My App'),
+    leading: BackButton(color: Colors.white),
+    actions: <Widget>[
+      IconButton(
+        icon: Icon(Icons.android),
+        tooltip: 'add star ...',
+        onPressed: () { },
+      ),
+      IconButton(
+        icon: Icon(Icons.favorite),
+        tooltip: 'subtract star ...',
+        onPressed: () { },
+     ),
+     ...,
+   ],
+   bottom: PrefferedSize(
+     prefferedSize: const Size.fromHeight(30.0),
+     child: Center(
+       child: Text(_stars,
+         style: TextStyle(
+           fontSize: 22.0,
+           color: Colors.white,
+         ),
+       ),
+     ),
+    body: ~,
+)
+```
+
 ## ボタン系
 | Name| Content | URL |
 | :-- | :-- | :-- |
