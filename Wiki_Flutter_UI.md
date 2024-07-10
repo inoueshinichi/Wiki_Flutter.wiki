@@ -165,7 +165,7 @@ TabController(
 #### 例
 ```
 class _MyTabBarState extends State<MyTabBar>
-  with SingleTickerStateMixin {
+  with SingleTickerProviderStateMixin {
 
   const tabs = <Tab>[
     Tab(text: 'One'), Tab(text: 'Two', Tab(text: 'Three')
@@ -182,7 +182,33 @@ class _MyTabBarState extends State<MyTabBar>
    );
   }
 
-  
+  Widget createTabToContent(Tab tab) {
+    return Center(
+      child: Text('This is ${tab.text}',
+      style: const TextStyle(fontSize: 32.0, color: Colors.blue),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Tet TabBar'),
+        bottom: TabBar(
+          controller: _tabController,
+          tabs: tabs,
+        ),
+     body: TabBar(
+       controller: _tabController,
+       children: tabs.map((Tab tab) {
+         return createTabToContent(tab);
+       }).toList(),
+     ),
+    );
+  }
+    
+
+```
 
 ## ドロワー系
 ```
