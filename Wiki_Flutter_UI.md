@@ -253,6 +253,27 @@ TextField(
 )
 ```
 
+### Checkbox
+```
+bool? _ckeck;
+
+Checkbox(
+  value: _checked,
+  onChanged: () { setState((bool? value) => _checked = value); },
+)
+```
+
+### Switch
++ Checkboxと外観が異なるだけ
+```
+bool? _ckecked;
+
+Switch(
+  value: _checked,
+  onChanged: () { setState((bool? value) => _checked = value); },
+)
+```
+
 ## ダイアログ系
 + showDialog関数: `showDialog(...).then<void>(...)`
 | 名前 | 機能  | URL |
