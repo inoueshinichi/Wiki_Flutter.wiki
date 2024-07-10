@@ -162,6 +162,22 @@ TabController(
 + vsyncは, TabBarを実装するWidget(State)クラスに`with SingleTickerCountProvider`でmixinする.
 ```
 
+## ドロワー系
+```
+Drawer(
+  child: <Widget>,
+)
+
+// Scaffold
+Scaffold(
+  appBar: ~,
+  body: ~,
+  drawer: Drawer(~),
+  bottomNavigationBar: ~,
+  floatingActionButton: ~,
+)
+```
+
 ## 入力系
 | 名前 | 機能  | URL |
 | :-- | :-- | :-- |
