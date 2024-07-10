@@ -373,8 +373,18 @@ showDialog(
   builder: (BuilderContext context) => AlertDialog(
     title: Text('Hello!'),
     content: Text('This is alert dialog'),
+    action: <Widget>[
+      TextButton(
+        child: const Text('Ok'),
+        onPressed: () => Navigator.of("ok"),
+      ),
+      TextButton(
+        child: const Text('Cancel'),
+        onPressed: () => Navigator.of("cancel"),
+      ),
+    ],
   ),
-);
+).then<void>((value) => resultAlert(value));
 ```
 
 
