@@ -80,6 +80,8 @@ Future<String> getDataAsset(String path) {
 
 #### 例
 ```
+import 'package:shared_preferences/shared_preferences.dart';
+
 // 非同期
 sharedPreferences.getInstance().then(
   (SharedPreferences prefs) {
@@ -94,6 +96,7 @@ sharedPreferences.getInstance().then(
     if (value == null) {
       return Future.value(なにか);
     }
+
   }).catchError((e) {
     // エラー処理
   }).whenComplete(() {
