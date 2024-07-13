@@ -51,3 +51,41 @@ final filePath = await File(directory.path + '/' + 'your_path');
 ```
 + `Future<Directory> getApplicationDocumentsDirectory()`
 
+## Assetsの読み込み
+```
+import 'package:flutter/service.dart';
+
+Future<String> getDataAsset(String path) {
+  // AssetBundleクラスのインスタンスが代入されたトップレベルプロパティで,
+  // アプリケーションに用意されているリソースを管理する.
+  return await rootBundle.loadString(path);
+}
+```
+
+## Shared Preference パッケージ
++ 設定情報の管理
++ key=value形式
++ '$ flutter pub add shared_preference'
+
+### 扱える値
+| 型 |
+| :-- |
+| int |
+| double |
+| bool |
+| String |
+| List<String> |
+
+#### 例
+```
+// 非同期
+sharedPreferences.getInstance().then(
+  (SharedPreferences prefs) {
+    // 設定処理
+  }).catchError((e) {
+    // エラー処理
+  }).whenComplete(() {
+    // 後始末
+  });
+```
+
