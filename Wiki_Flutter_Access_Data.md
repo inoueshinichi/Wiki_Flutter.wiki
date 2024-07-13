@@ -66,6 +66,8 @@ Future<String> getDataAsset(String path) {
 + 設定情報の管理
 + key=value形式
 + '$ flutter pub add shared_preference'
++ Androidでは, SharedPreferencesクラスを使用する
++ iOSでは, UserDefaultsクラスを利用する
 
 ### 扱える値
 | 型 |
@@ -82,6 +84,16 @@ Future<String> getDataAsset(String path) {
 sharedPreferences.getInstance().then(
   (SharedPreferences prefs) {
     // 設定処理
+    prefs.setInt(`key_int`, 0);
+    prefs.setDouble('key_double', 0.0);
+    prefs.setBool('key_bool', false);
+    prefs.setString('key_string', 'default');
+    prefs.setList('key_list_str', <String>['a', 'b', 'c', 'd', 'e']);
+    final value = prefs.get('key_***'); // 型はkeyで決まる
+
+    if (value == null) {
+      return Future.value(なにか);
+    }
   }).catchError((e) {
     // エラー処理
   }).whenComplete(() {
