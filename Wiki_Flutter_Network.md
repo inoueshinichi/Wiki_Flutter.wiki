@@ -45,6 +45,13 @@ void getData() async {
 + HttpClient
 + HttpClientRequest
 + HttpClientResponse
++ POST(HTTP): *.post(ホスト, ポート番号, パス) 
++ POST(HTTPS): *.postUrl(Uri)
++ GET(HTTP): *.get(ホスト, ポート番号, パス)
++ GET(HTTPS): *.getUrl(Uri)
++ <HttpClientRequest>.headers.set(<HttpHeaders>, 値)
++ `httpCliReq.headers.set(HttpHeaders.contentTypeHeader, "application/json; charset=UTF-8");`
++ body部へのコンテンツ埋め込み: `httpCliReq.write(/*コンテンツ*/基本Jsonフォーマット)`
 ```
 class Album {
   final int id;
@@ -63,5 +70,28 @@ class Album {
                  title: json['title'] as String,
                  userId: json['userId'] as int);
   }
+}
+
+// POST with HTTPS
+void postJsonDataWithHttps() async {
+  final transferObj = {
+    "title": "foo",
+    "author": "tiny-tank",
+    "content": "My handle name is `tiny-tank`.",
+  };
+  
+  // Request
+  final String jsonData = json.encode(transferObj);
+  var https = await HttpClient();
+  final Uri postUri = Uri.parse("https://jsonplaceholder.typicode.com/posts");
+  HttpClientRequest httpCliReq = await https.postUrl(postUri);
+  httpCliReq.headers.set(HttpHeaders.contentTypeHeader, "application/json; charset=utf8");
+  httpCliReq.write(jsonData);
+
+  // Response
+  HttpClientResponse httpCliRes = await httpCliReq.close();
+  final String value = await httpCliRes.transfer(utf8.decoder).join();
+
+  ...
 }
 ```
