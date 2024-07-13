@@ -70,13 +70,13 @@ Future<String> getDataAsset(String path) {
 + iOSでは, UserDefaultsクラスを利用する
 
 ### 扱える値
-| 型 |
-| :-- |
-| int |
-| double |
-| bool |
-| String |
-| List<String> |
+| 型 | setメソッド | getメソッド |
+| :-- | :-- | :-- |
+| int | setInt(<String>, <int>) | getInt(<String>) |
+| double | setDouble(<String>, <double>) | getDouble(<String>) |
+| bool | setBool(<String>, <bool>) | getBool(<String>) |
+| String | setString(<String>, <String>) | getString(<String>) |
+| List<String> | setStringList(<String> <String>[]) | getStringList(<String>) |
 
 #### 例
 ```
@@ -88,7 +88,7 @@ sharedPreferences.getInstance().then(
     prefs.setDouble('key_double', 0.0);
     prefs.setBool('key_bool', false);
     prefs.setString('key_string', 'default');
-    prefs.setList('key_list_str', <String>['a', 'b', 'c', 'd', 'e']);
+    prefs.setStringList('key_list_str', <String>['a', 'b', 'c', 'd', 'e']);
     final value = prefs.get('key_***'); // 型はkeyで決まる
 
     if (value == null) {
