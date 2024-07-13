@@ -41,4 +41,27 @@ void getData() async {
 }
 ```
 
-
+## application/json; charset=utf-8によるHTTP通信
++ HttpClient
++ HttpClientRequest
++ HttpClientResponse
+```
+class Album {
+  final int id;
+  final String title;
+  final int userId;
+  
+  Album({
+    required this.id,
+    required this.title,
+    required this.userId
+  });
+  
+  // factory
+  factory Album.fromJson(Map<String, dynamic> json) {
+    return Album(id: json['id'] as int,
+                 title: json['title'] as String,
+                 userId: json['userId'] as int);
+  }
+}
+```
