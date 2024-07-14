@@ -4,6 +4,45 @@
 +
 +
 
+## ブリッジの例
++ Audio/VideoなどのメディアのEncode/Decode/再生/停止
++ Runtime Permissionの表示や設定確認
++ Bluetoothや加速度センサなどのハードセンサアクセス
++ WebViewの利用
++ ストレージアクセス
+
+## DartによるNativeブリッジのポイント
++ API連携が楽
++ 標準で非同期対応
++ AndroidのJNI(Java/Kotlin)からC/C++を呼び出すプロセスに似ている(I/F)
+
+```
+Flutter Arch
+====================================
+= Dart Flutter App
+====================================
+= Framework Part
+= [    Material   ] [  Cupertino ]
+= [       Widget                 ]
+= [      Rendering               ]
+= [Animation] [Painting] [Gesture]
+= [           Foundation         ]
+====================================
+
+=====================================================
+= Engin C/C++ 
+=====================================================
+= [Service Protocol] [Composition] [Platform Channel]
+= [Dart Isolate Setup] [Rendering] [System.Event]
+= [Dart VM Management]
+= [Frame scheduling] [Asset Resolution]
+= [Frame Piping] [Text Layout]
+= [3rd-OSS, Dart VM, Skia, Vulkan, ....]
+= [Embedder] [Native Plugin] [Packaging] [Event Loop Interpo]
+= [Render Surface Setup] [Vsync Waiter] [Thread Setup]
+=====================================================
+```
+
 ## Android
 
 ### Kotlin
