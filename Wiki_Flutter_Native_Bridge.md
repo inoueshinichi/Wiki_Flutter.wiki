@@ -129,3 +129,70 @@ Flutter Architecture
 = Platform (Native)
 ==================================
 ```
+
+##### DartからKotlinを呼び出す
+1. MethodChannelで通信チャネルを作成
+2. メソッド名は一意 : `パッケージ名/チャネル名`
+3. invokeMethodで非同期コールして, Kotlinを呼び出す
+4. Kotlin側の通信チャネルとメソッド名はDart側と同じにする
+5. Dart側のinvokeMethod()の第二引数はmethodCall.argumentsから取得する
+
+```
+// Dart
+import 'package:flutter/services.dart';
+
+class _MyPageState extends State<MyPage> {
+  static const MethodChannel _channel = const MethodChannel('jp.tiny-tank.mobile/interop');
+
+  static Future<dynamic> get _list async {
+    final Map params = <String, dynamic>{
+      'name': 'My name is tiny.tank(T.T)',
+      'age': 25,
+    };
+    final List<dynamic> list = await _channel.invokeMethod('getList', params);
+    return list;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Dart -> Platform
+    _list.then((value) => print(value));
+  }
+}
+
+
+// Kotlin
+class MainActivity : FlutterActivity() {
+  companion object {
+    private const val CHANNEL = "jp.tiny-tank.mobile/interop"
+    private const val METHOD_GET_LIST = "getList"
+  }
+  
+  private late init var channel: MethodChannel
+  
+  override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine)
+  {
+    GeneratePluginRegistrant.registerWith(flutterEngine)
+    channel = MethodChannel(flutterEngine.dartExecutor.binaryMessager, CHANNEL)
+    channel.setMethodCallHandler { 
+      methodCall: MethodCall, result: MethodChannel.Result -> 
+        if (methodCall.method == METHOD_GET_LIST)
+        {
+          val name = methodCall.arguments<String>("name").toString()
+          val age = methodCall.arguments<Int>("age")
+          Log.d("Android", "name=$name, age=$age)
+          val list = listof("data0", "data1", "data2")
+          result.success(list) // @UiThread void sccess(@Nullable Object result)
+        }
+        else {
+          result.notImplemented()
+        }
+      }
+    }
+  }
+} // MainActivity
+```
++ `success: @UiThread Void success(@Nullable Object result)`
++ `error: @UiThread Void error(String errorCode, @Nullable string errorMessage, @Nullable Object errorDetails)`
++ `notImplemented: @UiThread Void notImplemented()`
