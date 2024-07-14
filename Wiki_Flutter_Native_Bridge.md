@@ -348,16 +348,20 @@ class SwiftStreamHandler: NSObject, FlutterStreamHandler {
 
         print("iOS", "EventChannel onListen called")
 
-        // success
-        self.eventSink?("iOS")
-    
-        // error
-        self.eventSink?(FlutterError(code: "error code", 
-                                     message: "error message", 
-                                     details: "error details"))
-
-        // EndOfStream
-        self.eventSink?(FlutterEndOfEventStream)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+          // print("500ミリ秒後の処理")
+          
+          // success
+          self.eventSink?("iOS")
+             
+          // error
+          self.eventSink?(FlutterError(code: "error code", 
+                                       message: "error message", 
+                                       details: "error details"))
+          
+          // EndOfStream
+          self.eventSink?(FlutterEndOfEventStream)
+        }
 
         return nil
     }
@@ -446,7 +450,7 @@ BasicMessageChannel BasicMessageChannel(BinaryMessager messager, String name, Ma
 ```
 // Dart
 class _MyPageState extends State<MyPage> {
-  static const _channel = BasicMessageChannel("jp.tiny-tank.mobile/message_channel/interop", StringCodec());
+  static const _channel = BasicMessageChannel("jp.tiny-tank.mobile/message_channel", StringCodec());
 
   String _platformMessage;
 
@@ -467,13 +471,21 @@ class _MyPageState extends State<MyPage> {
     _sendMessage();
 }
 
+
 // Kotlin
 class MainActivity : FlutterActivity() {
+
+  companion object {
+    private const val CHANNEL = "jp.tiny-tank.mobile/message_channel"
+  }
+  
   override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine)
   {
     GeneratedPluginRegistrant.registerWith(flutterEngine)
+    
     val channel = BasicMessageChannel(flutterEngine.dartExecutor.binaryMessage,
-      "jp.tiny-tank.mobile/message_channel/interop", StringCodec.INSTANCE)
+                                      CHANNEL, 
+                                      StringCodec.INSTANCE)
 
     // Receive messages from Dart
     channel.setMessageHandler {
