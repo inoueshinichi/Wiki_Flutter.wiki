@@ -259,7 +259,40 @@ class MainActivity : FlutterActivity() {
 
 ### DartからSwiftを呼び出す
 ```
-
+工事中
 ```
 
+## MessageChannel(BasicMessageChannel)
++ 双方向でデータの送受信をするAPI
++ Request-Response形式の単純なやり取り
++ 最も低レベルなDart-Native間の通信API
++ シリアル通信的な感じ?
+
+### 送信側
+1. BasicMessageChannelインスタンスを生成
+2. BasicMessageChannelのsend()メソッドを実行
+
+### 受信側
+1. BasicMessageChannelのMessageHandlerでイベントリスナーを登録
+2. データ受信時に登録したイベントリスナーのBasicMessageChannelのMessageHandlerのonMessageがコールバックされる
+3. ↑にレスポンス情報を入れて返す
+
+
+```
+// Dart -> Platform
+|---------| [2] send() @ BasicMessageChannel          |-----------| [1] SetMessageHandler() @ BasicMessageChannel  |----------|
+| Flutter |------------------------------------------>| Flutter   |<-----------------------------------------------| Platform |
+| App     | [5] Reply Future<String>                  | Framework | [2] send() @ BasicMessageChannel               | (Native) |
+| Dart    |<------------------------------------------| Part      |----------------------------------------------->|          |
+|         |                                           |           | [4] Reply(String)                              |          |
+|---------|                                           |-----------|<-----------------------------------------------|----------|
+
+// Dart <- Platform
+|---------| [1] SetMessageHandler() @ BasicMessageChannel |-----------| [2] send() @ BasicMessageChannel               |----------|
+| Flutter |---------------------------------------------->| Flutter   |<-----------------------------------------------| Platform |
+| App     | [3] send() @ BasicMessageChannel              | Framework | [5] Reply Future<String>                       | (Native) |
+| Dart    |<----------------------------------------------| Part      |----------------------------------------------->|          |
+|         | [4] Reply(String)                             |           |                                                |          |
+|---------|---------------------------------------------->|-----------|                                                |----------|
+```
 
