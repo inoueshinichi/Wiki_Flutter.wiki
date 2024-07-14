@@ -153,4 +153,28 @@ class MainActivity : FlutterActivity() {
 + `error: @UiThread Void error(String errorCode, @Nullable string errorMessage, @Nullable Object errorDetails)`
 + `notImplemented: @UiThread Void notImplemented()`
 
+### DartからSwiftを呼び出す
+``
+工事中
+```
 
+## EventChannel
++ 加速度センサやプラットフォームイベントのサイクル変化など
++ プラットフォーム側で定期的, 若しくは突発的に発生するイベントを
++ Flutter側に通知するためのAPI
+
+### 基本フロー
++ AndroidとiOSで若干フローが異なる
+1. Dart側: EventChannelのrecieveBroadcastStreamでプラットフォームのイベント受信用のリスナーを登録する
+2. Dart側: 受信終了時は, StreamSubscriptionのcancel()メソッドを呼ぶ
+3. Platform側: EventChannelのsetStreamHandler()でイベントリスナーを登録する
+4. Platform側: EventChannelの初期化後, onListnerが呼ばれるので, その引数のEventSinkをローカルに保存.
+5. Platform側: EventSinkのsuccessでイベント送信
+6. Platform側: すべてのイベント送信完了後, endOfStream()を呼び出す.
+
+#### DartからKotlinを呼び出す
+1. 作成したチャネルのrecieveBroadcastStreamでStreamSubscriptionインスタンスを取得する
+2. 上記のlisten()メソッドでイベント受信用コールバックを登録
+3. listen()メソッドのcancelOnError引数は, Platform側からの送信イベントがエラー時に自動的に通信終了(cancel)か否かに使う.
+4. `StreamSubscription<T> listen(void onData(T event), { Function onError, Function onDone, bool cancelOnError });`
+5. `<StreamSubscription>.cancel()'で, Platform側にキャンセルを伝える. Platform側も通知を受取, 通信が完全に終了する.
