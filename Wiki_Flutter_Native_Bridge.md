@@ -98,7 +98,7 @@ Flutter Architecture
 import 'package:flutter/services.dart';
 
 class _MyPageState extends State<MyPage> {
-  static const MethodChannel _channel = const MethodChannel('jp.tiny-tank.mobile/interop');
+  static const MethodChannel _channel = const MethodChannel('jp.tiny-tank.mobile/method_channel/interop');
 
   static Future<dynamic> get _list async {
     final Map params = <String, dynamic>{
@@ -121,7 +121,7 @@ class _MyPageState extends State<MyPage> {
 // Kotlin
 class MainActivity : FlutterActivity() {
   companion object {
-    private const val CHANNEL = "jp.tiny-tank.mobile/interop"
+    private const val CHANNEL = "jp.tiny-tank.mobile/method_channel/interop"
     private const val METHOD_GET_LIST = "getList"
   }
   
@@ -154,7 +154,7 @@ class MainActivity : FlutterActivity() {
 + `notImplemented: @UiThread Void notImplemented()`
 
 ### DartからSwiftを呼び出す
-``
+```
 工事中
 ```
 
@@ -178,3 +178,27 @@ class MainActivity : FlutterActivity() {
 3. listen()メソッドのcancelOnError引数は, Platform側からの送信イベントがエラー時に自動的に通信終了(cancel)か否かに使う.
 4. `StreamSubscription<T> listen(void onData(T event), { Function onError, Function onDone, bool cancelOnError });`
 5. `<StreamSubscription>.cancel()'で, Platform側にキャンセルを伝える. Platform側も通知を受取, 通信が完全に終了する.
+
+```
+// Dart
+class _MyPageState extends State<MyPage> {
+  static const EventChannel _channel = const EventChannel("jp.tiny-tank.mobile/event_chanel/interop");
+  late StreamSubscription _streamSubscription;
+  late String _platformMessage;
+
+  void _enableEventReciever() {
+    _streamSubscription = _channel.recieveBroadcastStream()
+                            ..listen((dynamic event) {
+                              print('Recieved event: $event');
+                              setState(() {
+                                _platformMessage = event;
+                              });
+                            },
+                             onError: (dynamic error) {
+                               print('Recieved error: ${error.message}');
+                             },
+                             cancelOnError: true);
+  }
+
+  
+```
