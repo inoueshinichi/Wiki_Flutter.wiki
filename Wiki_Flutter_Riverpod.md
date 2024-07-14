@@ -20,7 +20,7 @@
 | hooks_riverpod | flutter_riverpod + Reactのフック |
 
 
-### 主機能
+## 主機能
 | 機能 | 内容 |
 | :-- | :-- |
 | Provider | 状態のキャッシュ |
@@ -107,7 +107,13 @@ class MyTestPage extends ConsumerWidget {
 + riverpod_generator
 + riverpod_annotation
 + build_runner
-+ '$ flutter pub add --dev riverpod_generator riverpod_annotation build_runner'
+
+## 静的解析を行うパッケージ群(推奨)
++ riverpod_lint: custom_lintを内部で利用する
+
+## Riverpodに関するインストール
++ '$ flutter pub add --dev riverpod_generator riverpod_lint build_runner'
++ '# flutter pub add flutter_riverpod riverpod_annotation'
 
 ```
 // コードを生成しない通常パターン
@@ -122,4 +128,10 @@ String greet(GreetRef ref) {
 });
 ```
 
-_
+### Provider Generatorのメリット
++ Providerに関するコードを記述する際の意思決定が減る
++ Providerへ渡すパラメータの制限がなくなる
++ Providerの変更がホットリロードできる
+
+
+
