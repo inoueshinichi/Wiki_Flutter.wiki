@@ -133,5 +133,37 @@ String greet(GreetRef ref) {
 + Providerへ渡すパラメータの制限がなくなる
 + Providerの変更がホットリロードできる
 
+## 関数ベースとクラスベース
 
+### 関数ベース
+```
+// lib/test_func_provider.dart
+part 'test_func_provider.g.dart';
+
+@riverpod
+String greet(GreetRef ref) {
+  return 'Function base provider';
+}
+```
++ 生成後のProvider名は`greetProvider`になる
++ 生成方法: `$ flutter packages pub run build_runner build`
+
+### クラスベース
++ _$ + クラス名のクラスを継承する
+```
+// lib/test_class_provider.dart
+part 'test_class_provider.g.dart';
+
+@riverpod
+class CounterNotifier extends _$CounterNotifier {
+//class CounterNotifier extends Notifiler<T>
+
+  @override
+  int build() => 0;
+
+  void increment() {
+    state = state + 1;
+  }
+}
+```
 
