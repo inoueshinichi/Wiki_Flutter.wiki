@@ -162,10 +162,9 @@ class MainActivity : FlutterActivity() {
 + 加速度センサやプラットフォームイベントのサイクル変化など
 + プラットフォーム側で定期的, 若しくは突発的に発生するイベントを
 + Flutter側に通知するためのAPI
-
-### 基本フロー
 + AndroidとiOSで若干フローが異なる
 
+### DartからKotlinを呼び出す
 #### Dart側
 1. EventChannelのインスタンスを生成して, receiveBroadcastStream()でStreamSubscriptionインスタンスを生成
 2. StreamSubscriptionインスタンスのlisten()メソッドでプラットフォームからのイベント受信用のリスナーを登録する
@@ -256,3 +255,11 @@ class MainActivity : FlutterActivity() {
 ```
 + EventSinkのerrorをコールするとDart側のStreamSubscriptionのonErrorがコールされる.
 + `void error(String errorCode, String errorMessage, object errorDetails)`
+
+
+### DartからSwiftを呼び出す
+```
+
+```
+
+
