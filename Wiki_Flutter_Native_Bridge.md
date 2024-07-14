@@ -1,4 +1,5 @@
 # Dart/Flutter Native Bridge
++ AndroidとiOSでフローが若干異なる
 
 ## 参考
 +
@@ -43,8 +44,7 @@ Flutter Architecture
 =============================================================
 ```
 
-### 基本フロー
-+ AndroidとiOSでフローが若干異なる
+### 基本
 1. Platform側: MethodChannelのSetMethodCallHandlerでコールバックを登録
 2. Dart側: MethodChannelのinvokeMethodで呼び出したいメソッド名とデータをセットして非同期にコール
 3. Platform側: 受け取った(メソッド名,データ)を見て, 対象の処理を実施してResultの`success`または`error`をコールする
@@ -86,7 +86,7 @@ Flutter Architecture
 
 ```
 
-### DartからKotlinを呼び出す
+### フロー
 1. MethodChannelで通信チャネルを作成
 2. メソッド名は一意 : `パッケージ名/チャネル名`
 3. invokeMethodで非同期コールして, Kotlinを呼び出す
@@ -148,15 +148,16 @@ class MainActivity : FlutterActivity() {
     }
   }
 } // MainActivity
+
+// Swift
+
+
 ```
 + `success: @UiThread Void success(@Nullable Object result)`
 + `error: @UiThread Void error(String errorCode, @Nullable string errorMessage, @Nullable Object errorDetails)`
 + `notImplemented: @UiThread Void notImplemented()`
 
-### DartからSwiftを呼び出す
-```
-工事中
-```
+
 
 ## EventChannel
 + 加速度センサやプラットフォームイベントのサイクル変化など
@@ -164,20 +165,20 @@ class MainActivity : FlutterActivity() {
 + Flutter側に通知するためのAPI
 + AndroidとiOSで若干フローが異なる
 
-### DartからKotlinを呼び出す
-#### Dart側
+
+### Dart側
 1. EventChannelのインスタンスを生成して, receiveBroadcastStream()でStreamSubscriptionインスタンスを生成
 2. StreamSubscriptionインスタンスのlisten()メソッドでプラットフォームからのイベント受信用のリスナーを登録する
 3. 受信終了時は, StreamSubscriptionのcancel()メソッドを呼ぶ
 
-#### Platform側
+### Platform側
 1. EventChannelインスタンスを生成
 2. EventChannelのsetStreamHandler()でDart側からのイベント受信用リスナーを登録する
 3. onListner()メソッドで, その引数のEventSinkをローカルに保存.
 4. EventSinkのsuccessでイベント送信
 5. すべてのイベント送信完了後, endOfStream()を呼び出す.
 
-#### DartからKotlinを呼び出す
+### 基本フロー
 1. 作成したチャネルのrecieveBroadcastStreamでStreamSubscriptionインスタンスを取得する
 2. 上記のlisten()メソッドでイベント受信用コールバックを登録
 3. listen()メソッドのcancelOnError引数は, Platform側からの送信イベントがエラー時に自動的に通信終了(cancel)か否かに使う.
@@ -251,16 +252,16 @@ class MainActivity : FlutterActivity() {
     {
       Log.w("Android", "EventChannel onCancel called")
     }
-  
+ } // MainActivity
+
+// Swift
+
 ```
 + EventSinkのerrorをコールするとDart側のStreamSubscriptionのonErrorがコールされる.
 + `void error(String errorCode, String errorMessage, object errorDetails)`
 
 
-### DartからSwiftを呼び出す
-```
-工事中
-```
+
 
 ## MessageChannel(BasicMessageChannel)
 + 双方向でデータの送受信をするAPI
@@ -296,11 +297,17 @@ class MainActivity : FlutterActivity() {
 |---------|---------------------------------------------->|-----------|                                                |----------|
 ```
 
-### DartとKotlin
+### DartとPlatform
 
-#### BasicMessageChannel
-+ `BasicMessageChannel(String name, MessageCodec<T> codec, { BinaryMessager binaryMessager })`
+#### BasicMessageChannel(Dart)
 + 第二引数は送信データのコーデックタイプを指定. Frameworkの内部的にはバイナリデータとして扱われるため, その情報を指定する.
+```
+// Dart
+BasicMessageChannel BasicMessageChannel(
+  String name, 
+  MessageCodec<T> codec, 
+  { BinaryMessager binaryMessager })
+```
 
 | タイプ | 内容 |
 | :-- | :-- |
@@ -309,4 +316,57 @@ class MainActivity : FlutterActivity() {
 | StandardMessageCodec | 通常はこちら(プリミティブ型) |
 | StringCodec | Stringデータ送信時 |
 
+#### send()
+```
+Future<T> send(T message) async {
+  return codec.decodeMessage(
+    await binaryMessager.send(
+      name, codec.encodeMessage(message)));
+}
+```
 
+#### BasicMessageChannel(Platform)
++ 第三引数は, String型を受信時は, StringCodec.INSTANCEを指定する
+```
+// Platform
+BasicMessageChannel BasicMessageChannel(BinaryMessager messager, String name, MassageCodec<T> codec)
+```
+
+```
+// Dart
+class _MyPageState extends State<MyPage> {
+  static const _channel = BasicMessageChannel("jp.tiny-tank.mobile/message_channel/interop", StringCodec());
+
+  String _platformMessage;
+
+  void _sendMessage() async {
+    final String reply = await _channel.send("Hello world from Dart");
+    print(reply);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Receive message from platform
+    _channel.setMessageHandler((String message) async {
+      print('Received message: $message');
+      return 'Reply from Dart';
+    });
+    // Send message to platform
+    _sendMessage();
+}
+
+// Kotlin
+class MainActivity : FlutterActivity() {
+  override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine)
+  {
+    GeneratedPluginRegistrant.registerWith(flutterEngine)
+    val channel = BasicMessageChannel(
+      flutterEngine.dartExecutor.binaryMessage,
+      "jp.tiny-tank.mobile/message_channel/interop",
+      StringCodec.INSTANCE)
+
+      
+
+// Swift
+```
