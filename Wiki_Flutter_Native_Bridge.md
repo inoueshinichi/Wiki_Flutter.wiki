@@ -200,5 +200,23 @@ class _MyPageState extends State<MyPage> {
                              cancelOnError: true);
   }
 
+  void _disableEventReciever() {
+    if (_streamSubscription != null) {
+      _streamSubscription.cancel();
+      _streamSubscription = null;
+    }
+  }
   
+  @override
+  void initState() {
+    super.initState();
+    _enableEventReciever();
+  }
+
+  @override
+  void dispose() {
+    _disableEventReciever();
+    super.dispose();
+  }
+} // Dart
 ```
