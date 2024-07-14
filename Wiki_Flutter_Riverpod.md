@@ -5,4 +5,10 @@
 + 
 
 ## Riverpod パッケージ
-+ 依存性の注入による
++ 依存性の注入によるサービスロケータパターン
+
+### 主機能
++ Provider
++ RefとWidgetRef
++ ConsumerWidget
+
