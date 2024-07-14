@@ -504,6 +504,24 @@ class MainActivity : FlutterActivity() {
 }
 
 // Swift
+@objc class AppDelegate: FlutterDelegate {
+  let CHANNEL: String = "jp.tiny-tank.mobile/message_channel"
+  
+  override func application(
+    _ application: UIApplication,
+    didFinishLaunchingWithOptions launchOptions: [UIApplicationLaunchOptionKey: Any]?
+  ) -> Bool {
 
-
+    GeneratedPluginRegistrant.register(with: self)
+    
+    let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
+    
+    channel = FlutterMessageChannel(binaryMessenger: controller as FlutterBinaryMessenger,
+                                  name: CHANNEL,
+                                  )
+    
+    return super.application(application, 
+                             didFinishLaunchingWithOptions: launchOptions)
+  }
+} // AppDelegate
 ```
