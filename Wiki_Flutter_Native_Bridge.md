@@ -45,17 +45,17 @@ Flutter Architecture
 ```
 
 ### 基本
-1. Platform側: MethodChannelのSetMethodCallHandlerでコールバックを登録
+1. Platform側: MethodCall(Kotlin)/FlutterMethodCall(Swift)のMetMethodCallHandlerでコールバックを登録
 2. Dart側: MethodChannelのinvokeMethodで呼び出したいメソッド名とデータをセットして非同期にコール
 3. Platform側: 受け取った(メソッド名,データ)を見て, 対象の処理を実施してResultの`success`または`error`をコールする
 4. Dart側: 非同期コールの結果を確認
 ```
-|---------| [2] invokeMethod() @ MethodChannel        |-----------| [1] SetMethodHandler() @ Method Channels  |----------|
-| Flutter |------------------------------------------>| Flutter   |<------------------------------------------| Platform |
-| App     | [5] Result(success/error/notImplemented)  | Framework | [3] HandlerMethodCall()                   | (Native) |
-| Dart    |<------------------------------------------| Part      |------------------------------------------>|          |
-|         |                                           |           | [4] Result(success/error/notImplemented)  |          |
-|---------|                                           |-----------|<------------------------------------------|----------|
+|---------| [2] invokeMethod() @ MethodChannel        |-----------| [1] SetMethodHandler() @ MethodCall/FlutterMethodCall  |----------|
+| Flutter |------------------------------------------>| Flutter   |<-------------------------------------------------------| Platform |
+| App     | [5] Result(success/error/notImplemented)  | Framework | [3] HandlerMethodCall()                                | (Native) |
+| Dart    |<------------------------------------------| Part      |------------------------------------------------------->|          |
+|         |                                           |           | [4] Result(success/error/notImplemented)               |          |
+|---------|                                           |-----------|<-------------------------------------------------------|----------|
 ```
 
 
@@ -89,8 +89,8 @@ Flutter Architecture
 ### フロー
 1. MethodChannelで通信チャネルを作成
 2. メソッド名は一意 : `パッケージ名/チャネル名`
-3. invokeMethodで非同期コールして, Kotlinを呼び出す
-4. Kotlin側の通信チャネルとメソッド名はDart側と同じにする
+3. invokeMethodで非同期コールして, PlatformのMethodCall/FlutterMethodCallを呼び出す
+4. Platform側の通信チャネルとメソッド名はDart側と同じにする
 5. Dart側のinvokeMethod()の第二引数はmethodCall.argumentsから取得する
 
 ```
@@ -98,14 +98,14 @@ Flutter Architecture
 import 'package:flutter/services.dart';
 
 class _MyPageState extends State<MyPage> {
-  static const MethodChannel _channel = const MethodChannel('jp.tiny-tank.mobile/method_channel/interop');
+  static const MethodChannel _channel = const MethodChannel('jp.tiny-tank.mobile/method_channel');
 
   static Future<dynamic> get _list async {
     final Map params = <String, dynamic>{
       'name': 'My name is tiny.tank(T.T)',
       'age': 25,
     };
-    final List<dynamic> list = await _channel.invokeMethod('getList', params);
+    final List<dynamic> list = await _channel.invokeMethod('get-list', params);
     return list;
   }
 
@@ -120,26 +120,31 @@ class _MyPageState extends State<MyPage> {
 
 // Kotlin
 class MainActivity : FlutterActivity() {
+
   companion object {
-    private const val CHANNEL = "jp.tiny-tank.mobile/method_channel/interop"
-    private const val METHOD_GET_LIST = "getList"
+    private const val CHANNEL = "jp.tiny-tank.mobile/method_channel"
+    private const val METHOD_GET_LIST = "get-list"
   }
   
-  private lateinit var channel: MethodChannel
+  lateinit var channel: MethodChannel
   
   override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine)
   {
     GeneratePluginRegistrant.registerWith(flutterEngine)
-    channel = MethodChannel(flutterEngine.dartExecutor.binaryMessager, CHANNEL)
-    channel.setMethodCallHandler { 
-      methodCall: MethodCall, result: MethodChannel.Result -> 
-        if (methodCall.method == METHOD_GET_LIST)
-        {
+
+    this.channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+
+    this.channel.setMethodCallHandler { 
+      methodCall: MethodCall, result: MethodCall.Result ->  
+        if (methodCall.method == METHOD_GET_LIST) {
           val name = methodCall.arguments<String>("name").toString()
           val age = methodCall.arguments<Int>("age")
           Log.d("Android", "name=$name, age=$age)
           val list = listof("data0", "data1", "data2")
           result.success(list) // @UiThread void sccess(@Nullable Object result)
+          // result.error(errorCode: "ERROR_CODE",
+                          errorMessage: "Detailed message",
+                          errorDetails: null) // error @ Android
         }
         else {
           result.notImplemented()
@@ -150,12 +155,57 @@ class MainActivity : FlutterActivity() {
 } // MainActivity
 
 // Swift
+@objc class AppDelegate: FlutterAppDelegate {
+  var chanenl: FlutterMethodChannel!
+  
+  let CHANNEL: String = "jp.tiny-tank.mobile/method_channel"
+  let METHOD_GET_LIST: String = "get-list"
+  
+  override func application(
+    _ application: UIApplication,
+    didFinishLaunchingWithOptions launchOptions: [UIApplicationLaunchOptionsKey: Any]?
+  ) -> Bool {
+    GeneratedPluginRegistrant.register(with: self)
+    
+    let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
+  
+    channel = FlutterMethodChannel(name: CHANNEL,
+                                   binaryMessanger: controller as FlutterBinaryMessenger)
+    
+    channel.setMethodCallHandler({
+      (methodCall: FlutterMethodCall, result: FlutterResult) -> Void in
+        if methodCall.method == CHANNEL {
+          let arguments : Dictionary<String,String> = methodCall.arguments as! Dictonary<String,String>
+          let name: String = arguments["name"]
+          let age: Int = arguments["age"] as Int
+          val list: [String] = ["data0", "data1", "data2"]
 
+          // success @ iOS
+          result(list)
+          // error @ iOS
+          result(FlutterError(code: "ERROR_CODE",
+                             message: "Detailed message",
+                             details: nil))
+ 
+        } else {
+          result(FlutterMethodNotImplemented)
+        }
+    
+    return super.application(application,
+                             didFinishLaunchingWithOptions: launchOptions)
+  }
+} // AppDelegate
 
 ```
-+ `success: @UiThread Void success(@Nullable Object result)`
-+ `error: @UiThread Void error(String errorCode, @Nullable string errorMessage, @Nullable Object errorDetails)`
-+ `notImplemented: @UiThread Void notImplemented()`
+### Kotlin (MethodChannel.Resultクラス)
++ result.success(~): @UiThread Void success(@Nullable Object result)
++ result.error(): @UiThread Void error(String errorCode, @Nullable String errorMessage, @Nullable Object errorDetails)
++ result.notImplemented(): @UiThread Void notImplemented()
+
+### Swift (FlutterResult関数)
++ result(~): success
++ result(FlutterError): error
++ result(FlutterMethodNotImplemented): notImplemented
 
 
 
@@ -175,7 +225,7 @@ class MainActivity : FlutterActivity() {
 1. EventChannelインスタンスを生成
 2. EventChannelのsetStreamHandler()でDart側からのイベント受信用リスナーを登録する
 3. onListner()メソッドで, その引数のEventSinkをローカルに保存.
-4. EventSinkのsuccessでイベント送信
+4. EventSinkのsuccess, error, notImplementedでイベント送信
 5. すべてのイベント送信完了後, endOfStream()を呼び出す.
 
 ### 基本フロー
@@ -188,10 +238,10 @@ class MainActivity : FlutterActivity() {
 ```
 // Dart
 class _MyPageState extends State<MyPage> {
-  static const EventChannel _channel = const EventChannel("jp.tiny-tank.mobile/event_chanel/interop");
+  static const EventChannel _channel = const EventChannel("jp.tiny-tank.mobile/event_chanel");
   late StreamSubscription _streamSubscription;
   late String _platformMessage;
-
+  
   void _enableEventReciever() {
     _streamSubscription = _channel.receiveBroadcastStream()
                             ..listen((dynamic event) {
@@ -205,7 +255,7 @@ class _MyPageState extends State<MyPage> {
                              },
                              cancelOnError: true);
   }
-
+  
   void _disableEventReciever() {
     if (_streamSubscription != null) {
       _streamSubscription.cancel();
@@ -218,7 +268,7 @@ class _MyPageState extends State<MyPage> {
     super.initState();
     _enableEventReciever();
   }
-
+  
   @override
   void dispose() {
     _disableEventReciever();
@@ -228,33 +278,83 @@ class _MyPageState extends State<MyPage> {
 
 // Kotlin
 class MainActivity : FlutterActivity() {
-  private lateinit var channel: EventChannel
+  
+  companion object {
+    private const val CHANNEL = "jp.tiny-tank.mobile/event_channel"
+  }
+  
+  lateinit var channel: EventChannel
   var eventSink: EventSink? = null
   
   override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
+  
     GeneratedPluginRegistrant.registerWith(flutterEngine)
     
-    channel = EventChannel(flutterEngine.dartExecutor.binaryMessager,
-                           "jp.tiny-tank.mobile/event_channel/interop")
-    channel.setStreamHandler(object: StreamHandler {
+    this.channel = EventChannel(flutterEngine.dartExecutor.binaryMessager, CHANNEL)
+
+    this.channel.setStreamHandler(object: StreamHandler {
       override fun onListen(arguments: Any?, events: EventSink)
       {
         eventSink = events
         Log.d("Android", "EventChannel onListen called")
+    
         Handler().postDelayed({
           eventSink?.success("Android")
           eventSink?.endOfStream()
           eventSink?.error("error code", "error message", "error details")
         }, /*delay*/500)
       }
-
+    
     override fun onCancel(arguments: Any?)
     {
       Log.w("Android", "EventChannel onCancel called")
     }
+  
  } // MainActivity
 
 // Swift
+@objc class AppDelegate: FlutterDelegate {
+  var channel: FlutterEventChannel!
+  var eventSink: FlutterEventSink?
+  let CHANNEL: String = "jp.tiny-tank.mobile/event_channel"
+
+  override func application(
+    _ application: UIApplication,
+    didFinishLaunchingWithOptions launchOptions: [UIApplicationLaunchOptionKey: Any]?
+  ) -> Bool {
+    
+    GeneratedPluginRegistrant.register(with: self)
+    
+    let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
+    
+    channel = FlutterEventChannel(name: CHANNEL,
+                                  binaryMessenger: controller as FlutterBinaryMessenger)
+    
+    channel.setStreamHandler(self)
+
+    return super.application(application,
+                             didFinishLaunchingWithOptions: launchOptions)
+  }
+}
+
+extension AppDelegate: FlutterStreamHandler {
+
+    func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+        // iOSでchannel設定成功であることを通知
+        // Flutter側で設定成功通知を受け取っての処理は行っていない
+        self.eventSink = events
+
+        print("iOS", "EventChannel onListen called")
+
+        self.eventSink?("iOS setStreamHandler Success")
+        return nil
+    }
+
+    func onCancel(withArguments arguments: Any?) -> FlutterError? {
+      print("iOS", "EventChannel onCancel called")
+      return nil
+    }
+}
 
 ```
 + EventSinkのerrorをコールするとDart側のStreamSubscriptionのonErrorがコールされる.
