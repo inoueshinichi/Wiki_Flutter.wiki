@@ -361,12 +361,26 @@ class MainActivity : FlutterActivity() {
   override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine)
   {
     GeneratedPluginRegistrant.registerWith(flutterEngine)
-    val channel = BasicMessageChannel(
-      flutterEngine.dartExecutor.binaryMessage,
-      "jp.tiny-tank.mobile/message_channel/interop",
-      StringCodec.INSTANCE)
+    val channel = BasicMessageChannel(flutterEngine.dartExecutor.binaryMessage,
+      "jp.tiny-tank.mobile/message_channel/interop", StringCodec.INSTANCE)
 
-      
+    // Receive messages from Dart
+    channel.setMessageHandler {
+      message, reply -> 
+        Log.d("Android", "Receive message=$message)
+      reply.reply("Reply from Android")
+    }
+
+    // Send message to Dart
+    Handler().postDelayed({
+      channel.send("Hello world from Android") {
+        reply -> Log.d("Android", "$reply")
+      }
+    }, 500)
+  }
+}
 
 // Swift
+
+
 ```
