@@ -7,6 +7,19 @@
 ## Riverpod パッケージ
 + 依存性の注入によるサービスロケータパターン
 
+## Riverpod関連のパッケージ
++ 基本機能を提供するパッケージ
++ Providerのコードを生成するパッケージ
++ 静的解析を行うパッケージ
+
+## 基本機能を提供するパッケージ群
+| パッケージ名 | 内容 |
+| :-- | :-- |
+| riverpod | Flutterに依存しない |
+| flutter_riverpod | Flutter関連ならこれを使うべし |
+| hooks_riverpod | flutter_riverpod + Reactのフック |
+
+
 ### 主機能
 | 機能 | 内容 |
 | :-- | :-- |
@@ -89,3 +102,24 @@ class MyTestPage extends ConsumerWidget {
 }
 ```
 
+## Providerコードを生成するパッケージ(推奨)
++ 目的: Riverpodによるボイラーテンプレートを減らす
++ riverpod_generator
++ riverpod_annotation
++ build_runner
++ '$ flutter pub add --dev riverpod_generator riverpod_annotation build_runner'
+
+```
+// コードを生成しない通常パターン
+final greetProvider = Provider((ref: Ref) {
+  return 'No generator for provider code';
+});
+
+// コード生成を使用するパターン
+@riverpod
+String greet(GreetRef ref) {
+  return "Use generator for provider code';
+});
+```
+
+_
