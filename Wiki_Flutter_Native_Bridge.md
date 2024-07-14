@@ -113,7 +113,7 @@ class _MyPageState extends State<MyPage> {
   void initState() {
     super.initState();
     // Dart -> Platform
-    _list.then((value) => print(value));
+    _list.then((value) => print(value)).onError((e) => print(e));
   }
 }
 
@@ -153,6 +153,7 @@ class MainActivity : FlutterActivity() {
     }
   }
 } // MainActivity
+
 
 // Swift
 @objc class AppDelegate: FlutterAppDelegate {
@@ -276,6 +277,7 @@ class _MyPageState extends State<MyPage> {
   }
 } // Dart
 
+
 // Kotlin
 class MainActivity : FlutterActivity() {
   
@@ -335,7 +337,7 @@ class MainActivity : FlutterActivity() {
     return super.application(application,
                              didFinishLaunchingWithOptions: launchOptions)
   }
-}
+} // AppDelegate
 
 class SwiftStreamHandler: NSObject, FlutterStreamHandler {
                      
@@ -364,7 +366,7 @@ class SwiftStreamHandler: NSObject, FlutterStreamHandler {
       print("iOS", "EventChannel onCancel called")
       return nil
     }
-}
+} // SwiftStreamHandler
 
 ```
 + EventSinkのerrorをコールするとDart側のStreamSubscriptionのonErrorがコールされる.
