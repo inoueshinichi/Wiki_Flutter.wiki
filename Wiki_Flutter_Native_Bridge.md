@@ -533,17 +533,26 @@ import Flutter
 
     GeneratedPluginRegistrant.register(with: self)
     
-    let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
+    //let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
+    guard let controller = window?.rootViewController as? FlutterViewController else {
+      fatalError("rootViewController is not type FlutterViewController")
+    }
     
     channel = FlutterMessageChannel(binaryMessenger: controller as FlutterBinaryMessenger,
                                     name: CHANNEL,
                                     codec: FlutterStringCodec)
 
     // Receive messages from Dart
-    channel.setMessageHandler {
-      message, reply -> 
-        Log.d("Android", "Receive message=$message)
-      reply.reply("Reply from Android")
+    channel.setMessageHandler({
+      (message: String, reply: Any?) -> void in
+        print("iOS", "Receivie message=\(message)")
+        reply.reply("Reply from iOS")
+    })
+
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+      // print("500ミリ秒後の処理")
+      channel.send("Hello world from iOS")
+      
     }
     
     return super.application(application, 
