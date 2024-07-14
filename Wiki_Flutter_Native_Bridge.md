@@ -17,7 +17,7 @@
 + AndroidのJNI(Java/Kotlin)からC/C++を呼び出すプロセスに似ている(I/F)
 
 ```
-Flutter Arch
+Flutter Architecture
 ====================================
 = Dart Flutter App
 ====================================
@@ -29,9 +29,9 @@ Flutter Arch
 = [           Foundation         ]
 ====================================
 
-=====================================================
+============================================================
 = Engin C/C++ 
-=====================================================
+============================================================
 = [Service Protocol] [Composition] [Platform Channel]
 = [Dart Isolate Setup] [Rendering] [System.Event]
 = [Dart VM Management]
@@ -40,7 +40,22 @@ Flutter Arch
 = [3rd-OSS, Dart VM, Skia, Vulkan, ....]
 = [Embedder] [Native Plugin] [Packaging] [Event Loop Interpo]
 = [Render Surface Setup] [Vsync Waiter] [Thread Setup]
-=====================================================
+=============================================================
+```
+
+### 基本フロー
++ AndroidとiOSでフローが若干異なる
+1. Platform側: MethodChannelのSetMethodCallHandlerでコールバックを登録
+2. Dart側: MethodChannelのinvokeMethodで呼び出したいメソッド名とデータをセットして非同期にコール
+3. Platform側: 受け取った(メソッド名,データ)を見て, 対象の処理を実施してResultの`success`または`error`をコールする
+4. Dart側: 非同期コールの結果を確認
+```
+|---------| [2] invokeMethod() @ MethodChannel        |-----------| [1] SetMethodHandler() @ Method Channels  |----------|
+| Flutter |------------------------------------------>| Flutter   |<------------------------------------------| Platform |
+| App     | [5] Result(success/error/notImplemented)  | Framework | [3] HandlerMethodCall()                   | (Native) |
+| Dart    |<------------------------------------------| Part      |------------------------------------------>|          |
+|         |                                           |           | [4] Result(success/error/notImplemented)  |          |
+|---------|                                           |-----------|<------------------------------------------|----------|
 ```
 
 ## Android
