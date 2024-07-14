@@ -296,3 +296,17 @@ class MainActivity : FlutterActivity() {
 |---------|---------------------------------------------->|-----------|                                                |----------|
 ```
 
+### DartとKotlin
+
+#### BasicMessageChannel
++ `BasicMessageChannel(String name, MessageCodec<T> codec, { BinaryMessager binaryMessager })`
++ 第二引数は送信データのコーデックタイプを指定. Frameworkの内部的にはバイナリデータとして扱われるため, その情報を指定する.
+
+| タイプ | 内容 |
+| :-- | :-- |
+| BinaryCodec | ByteDataのデータ送信時 |
+| JsonMessageCodec | JSON形式のデータ送信時 |
+| StandardMessageCodec | 通常はこちら(プリミティブ型) |
+| StringCodec | Stringデータ送信時 |
+
+
