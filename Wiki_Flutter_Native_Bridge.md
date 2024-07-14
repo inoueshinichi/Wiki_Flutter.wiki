@@ -2,8 +2,8 @@
 + AndroidとiOSでフローが若干異なる
 
 ## 参考
-+
-+
++ https://qiita.com/glassmonkey/items/51d150da15ceeaea2960
++ https://github.com/flutter/flutter/blob/master/examples/platform_channel_swift/ios/Runner/AppDelegate.swift
 
 ## ブリッジの例
 + Audio/VideoなどのメディアのEncode/Decode/再生/停止
@@ -156,6 +156,10 @@ class MainActivity : FlutterActivity() {
 
 
 // Swift
+import UIKit
+import Flutter
+
+@main
 @objc class AppDelegate: FlutterAppDelegate {
   var chanenl: FlutterMethodChannel!
   
@@ -168,7 +172,10 @@ class MainActivity : FlutterActivity() {
   ) -> Bool {
     GeneratedPluginRegistrant.register(with: self)
     
-    let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
+    //let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
+    guard let controller = window?.rootViewController as? FlutterViewController else {
+      fatalError("rootViewController is not type FlutterViewController")
+    }
   
     channel = FlutterMethodChannel(name: CHANNEL,
                                    binaryMessanger: controller as FlutterBinaryMessenger)
@@ -315,10 +322,14 @@ class MainActivity : FlutterActivity() {
  } // MainActivity
 
 // Swift
+import UIKit
+import Flutter
+
+@main
 @objc class AppDelegate: FlutterDelegate {
   var channel: FlutterEventChannel!
   var eventSink: FlutterEventSink?
-  let CHANNEL: String = "jp.tiny-tank.mobile/event_channel"
+  static let CHANNEL: String = "jp.tiny-tank.mobile/event_channel"
 
   override func application(
     _ application: UIApplication,
@@ -327,7 +338,10 @@ class MainActivity : FlutterActivity() {
     
     GeneratedPluginRegistrant.register(with: self)
     
-    let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
+    //let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
+    guard let controller = window?.rootViewController as? FlutterViewController else {
+      fatalError("rootViewController is not type FlutterViewController")
+    }
     
     channel = FlutterEventChannel(name: CHANNEL,
                                   binaryMessenger: controller as FlutterBinaryMessenger)
@@ -504,8 +518,13 @@ class MainActivity : FlutterActivity() {
 }
 
 // Swift
+import UIKit
+import Flutter
+
+@main
 @objc class AppDelegate: FlutterDelegate {
-  let CHANNEL: String = "jp.tiny-tank.mobile/message_channel"
+  var channel: FlutterMessageChannel!
+  static let CHANNEL: String = "jp.tiny-tank.mobile/message_channel"
   
   override func application(
     _ application: UIApplication,
@@ -517,8 +536,15 @@ class MainActivity : FlutterActivity() {
     let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
     
     channel = FlutterMessageChannel(binaryMessenger: controller as FlutterBinaryMessenger,
-                                  name: CHANNEL,
-                                  )
+                                    name: CHANNEL,
+                                    codec: FlutterStringCodec)
+
+    // Receive messages from Dart
+    channel.setMessageHandler {
+      message, reply -> 
+        Log.d("Android", "Receive message=$message)
+      reply.reply("Reply from Android")
+    }
     
     return super.application(application, 
                              didFinishLaunchingWithOptions: launchOptions)
