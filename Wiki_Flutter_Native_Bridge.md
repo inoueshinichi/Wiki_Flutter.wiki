@@ -330,15 +330,15 @@ class MainActivity : FlutterActivity() {
     channel = FlutterEventChannel(name: CHANNEL,
                                   binaryMessenger: controller as FlutterBinaryMessenger)
     
-    channel.setStreamHandler(self)
+    channel.setStreamHandler(SwiftStreamHandler())
 
     return super.application(application,
                              didFinishLaunchingWithOptions: launchOptions)
   }
 }
 
-extension AppDelegate: FlutterStreamHandler {
-
+class SwiftStreamHandler: NSObject, FlutterStreamHandler {
+                     
     func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
         // iOSでchannel設定成功であることを通知
         // Flutter側で設定成功通知を受け取っての処理は行っていない
@@ -346,7 +346,17 @@ extension AppDelegate: FlutterStreamHandler {
 
         print("iOS", "EventChannel onListen called")
 
-        self.eventSink?("iOS setStreamHandler Success")
+        // success
+        self.eventSink?("iOS")
+    
+        // error
+        self.eventSink?(FlutterError(code: "error code", 
+                                     message: "error message", 
+                                     details: "error details"))
+
+        // EndOfStream
+        self.eventSink?(FlutterEndOfEventStream)
+
         return nil
     }
 
@@ -358,9 +368,8 @@ extension AppDelegate: FlutterStreamHandler {
 
 ```
 + EventSinkのerrorをコールするとDart側のStreamSubscriptionのonErrorがコールされる.
-+ `void error(String errorCode, String errorMessage, object errorDetails)`
-
-
++ Kotlin: `void error(String errorCode, String errorMessage, object errorDetails)`
++ Swift: `FlutterError(
 
 
 ## MessageChannel(BasicMessageChannel)
