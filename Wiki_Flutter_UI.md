@@ -107,6 +107,72 @@ ListTitle(
 )
 ```
 
+#### 例
+```
+class MyApp extends HookWidget {
+  
+  @override
+  Widget build(BuildContext context) {
+    final state = useProvider(subListNotifier.state);
+    return MaterialApp(
+      title: 'Flutter Demo',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+        visualDensity: VisualDensity.adaptivePlatformDensity,
+      ),
+      home: Scaffold(
+        appBar: AppBar(
+          title: Text('Manage subscription'),
+        ),
+        body: ListView.separated(
+          padding: EdgeInsets.all(5.0),
+          itemBuilder: (BuildContext context, int index) {
+            var sub = state[index];
+            return SubListItem(
+              title: sub.name,
+              subTitle: '¥${sub.cost}',
+              titleColor: sub.Color,
+              leading: CostrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: 44,
+                  minWidth: 34,
+                  maxHeight: 64,
+                  maxWidth: 54,
+                ),
+              child: FlutterLogo(),
+            );
+          },
+          separatorBuilder: (BuildContext context, int index) {
+            return SizedBox(height: 10),
+          },
+          itemCount: state.Length,
+        ),
+      ),
+    ); // MaterialApp
+  } // build
+} // MyApp
+
+
+class SubListItem extends StatelessWidget {
+  final String title;
+  final String subTitle;
+  final Widget leading;
+  final Color tileColor;
+  
+  SubListItem({ @required this.title, @required this.subTitle, @required this.tileColor });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(title: Text(title), subTitle: Text(subTitle)
+                    leading: leading, trailing: Icon(Icons.more_vert),
+                    onTap: () => {}, onLongTap: () => {}, 
+    );
+  }
+} // SubListItem
+                    
+
+```
+
 ## タブ系
 | Name | Content | URL |
 | :-- | :-- | :-- |
