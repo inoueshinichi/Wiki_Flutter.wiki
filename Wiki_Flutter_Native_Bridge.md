@@ -13,7 +13,7 @@
 
 ## DartによるNativeブリッジのポイント
 + API連携が楽
-+ 標準で非同期対応
++ 標準で非同期処理(同期処理は非同期処理の待ちで実現される)
 + AndroidのJNI(Java/Kotlin)からC/C++を呼び出すプロセスに似ている(I/F)
 
 ```
@@ -89,4 +89,28 @@ Flutter Arch
 | Map | |
 
 
-
+## Method Channel
++ Nativeの関数を呼び出すブリッジ
++ 呼び出し先メソッド名とデータの2つを引数として渡す
++ Method ChannelをBinaryMessageという形式に変換して, Flutter Engineとメッセージパッシングする
++ Flutter FrameworkとFlutter Engineの境界面でAPIコールが非同期のメッセージパッシングに変わる
++ Flutter Engineは, データを受け取るとそのデータをMethod ChannelのAPIの形式に変更し, NativeプラットフォームのAPIをコールする.
++ 上記を実現しているのが[Platform Channels]
+```
+==================================
+= Flutter App Dart [Dart App Code]
+==================================
+                ↓ Method Channel
+==================================
+= Framework Dart [BinaryMessager]
+==================================
+                ↓ Platform Message
+==================================
+= Engine C/C++ [Platform Channels]
+= [Embedder                      ]
+==================================
+                ↓ 
+==================================
+= Platform (Native)
+==================================
+```
