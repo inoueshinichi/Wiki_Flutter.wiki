@@ -125,7 +125,7 @@ class MainActivity : FlutterActivity() {
     private const val METHOD_GET_LIST = "getList"
   }
   
-  private late init var channel: MethodChannel
+  private lateinit var channel: MethodChannel
   
   override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine)
   {
@@ -165,12 +165,18 @@ class MainActivity : FlutterActivity() {
 
 ### 基本フロー
 + AndroidとiOSで若干フローが異なる
-1. Dart側: EventChannelのrecieveBroadcastStreamでプラットフォームのイベント受信用のリスナーを登録する
-2. Dart側: 受信終了時は, StreamSubscriptionのcancel()メソッドを呼ぶ
-3. Platform側: EventChannelのsetStreamHandler()でイベントリスナーを登録する
-4. Platform側: EventChannelの初期化後, onListnerが呼ばれるので, その引数のEventSinkをローカルに保存.
-5. Platform側: EventSinkのsuccessでイベント送信
-6. Platform側: すべてのイベント送信完了後, endOfStream()を呼び出す.
+
+#### Dart側
+1. EventChannelのインスタンスを生成して, receiveBroadcastStream()でStreamSubscriptionインスタンスを生成
+2. StreamSubscriptionインスタンスのlisten()メソッドでプラットフォームからのイベント受信用のリスナーを登録する
+3. 受信終了時は, StreamSubscriptionのcancel()メソッドを呼ぶ
+
+#### Platform側
+1. EventChannelインスタンスを生成
+2. EventChannelのsetStreamHandler()でDart側からのイベント受信用リスナーを登録する
+3. onListner()メソッドで, その引数のEventSinkをローカルに保存.
+4. EventSinkのsuccessでイベント送信
+5. すべてのイベント送信完了後, endOfStream()を呼び出す.
 
 #### DartからKotlinを呼び出す
 1. 作成したチャネルのrecieveBroadcastStreamでStreamSubscriptionインスタンスを取得する
@@ -187,9 +193,9 @@ class _MyPageState extends State<MyPage> {
   late String _platformMessage;
 
   void _enableEventReciever() {
-    _streamSubscription = _channel.recieveBroadcastStream()
+    _streamSubscription = _channel.receiveBroadcastStream()
                             ..listen((dynamic event) {
-                              print('Recieved event: $event');
+                              print('Received event: $event');
                               setState(() {
                                 _platformMessage = event;
                               });
@@ -219,4 +225,34 @@ class _MyPageState extends State<MyPage> {
     super.dispose();
   }
 } // Dart
+
+// Kotlin
+class MainActivity : FlutterActivity() {
+  private lateinit var channel: EventChannel
+  var eventSink: EventSink? = null
+  
+  override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
+    GeneratedPluginRegistrant.registerWith(flutterEngine)
+    
+    channel = EventChannel(flutterEngine.dartExecutor.binaryMessager,
+                           "jp.tiny-tank.mobile/event_channel/interop")
+    channel.setStreamHandler(object: StreamHandler {
+      override fun onListen(arguments: Any?, events: EventSink)
+      {
+        eventSink = events
+        Log.d("Android", "EventChannel onListen called")
+        Handler().postDelayed({
+          eventSink?.success("Android")
+          eventSink?.endOfStream()
+          eventSink?.error("error code", "error message", "error details")
+        }, /*delay*/500)
+      }
+
+    override fun onCancel(arguments: Any?)
+    {
+      Log.w("Android", "EventChannel onCancel called")
+    }
+  
 ```
++ EventSinkのerrorをコールするとDart側のStreamSubscriptionのonErrorがコールされる.
++ `void error(String errorCode, String errorMessage, object errorDetails)`
