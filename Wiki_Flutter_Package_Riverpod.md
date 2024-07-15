@@ -408,3 +408,41 @@ class HomePage extends ConsumerWidget {
 ```
 
 ## Providerに値を渡す方法
+
+### 関数ベース
+```
+@riverpod
+String greet(GreetRef ref, String message) {
+  return 'Hello $message';
+}
+
+@riverpod
+Raw<Future<String>> asyncGreet(AsyncGreet ref, String message) async {
+  await Future<void>.delayed(const Duration(seconds: 1));
+  return 'Hello $message';
+}
+```
+
+### クラスベース
+```
+@riverpod
+class GreetNotifier extends _$GreetNotifier {
+  
+  @override
+  Future<String> build(String message) async {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    return 'Hello $message';
+  }
+
+  void addName(String name) async {
+    final currentValue = state.valueOrNull;
+    if (currentValue == null) {
+      return;
+    }
+
+    state = const AsyncLoading(); // state -> loading
+    await Future<void>.delayed(const Duration(seconds: 1));
+    state = AsyncValue.data("${currentValue}, ${name}!");
+  }
+}
+```
