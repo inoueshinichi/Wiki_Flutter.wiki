@@ -79,6 +79,21 @@ setState(() => {
 | dependOnInheritedWidgetOfExactType | O(1) | ⚪︎ | InheritedWidgetのサブクラス | - |
 | getElementforInheritedWidgetOfExactType | O(1) | x | InheritedWidgetのサブクラス | - |
 
+### findAncestorWidgetOfExactType
++ 祖先に当たるWidgetを検索
++ 計算時間O(n)
++ `T? findAncestorWidgetOfExactType<T extends Widget>()`
+
+### dependOnInheritedWidgetOfExactType
++ 祖先のInheritedWidgetを検索
++ 計算時間O(1)
++ `T? dependOnInheritedWidgetOfExactType<T extends InheritedWidget>()`
+
+### getElementForInheritedWidgetOfExactType
++ 祖先のInheritedWidgetに対応するElementを取得
++ 計算時間O(1)
++ `Element<T extends InheritedWidget>? getElementForInheritedWidgetOfExactType()`
+
 ## Providerパッケージによる状態管理
 
 ## Riverpodパッケージによる状態管理
