@@ -431,7 +431,7 @@ class AsyncGreetNotifier extends _$AsyncGreetNotifier {
   @override
   Future<String> build(String message) async {
     await Future<void>.delayed(const Duration(seconds: 1));
-    return 'Hello $message';
+    return 'Good $message';
   }
 
   void asyncAddName(String name) async {
@@ -456,7 +456,7 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final asyncGreetNotifier = asyncGreetNotifierProvider('Hello');
+    final asyncGreetNotifier = asyncGreetNotifierProvider('morning'); // Good morning
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
@@ -466,5 +466,27 @@ class HomePage extends ConsumerWidget {
         child: Column(
           mainAxisAligment: MainAxisAlignment.center,
           children: <Widget>[
-            const 
+            const Text('You have greeted below your friends.'),
+            Text(
+              "${ref.watch(asyncGreetNotifier).switch(
+                loading: () => const Text('Loading'),
+                error: (e, st) => Text(e.toString()),
+                data: (greetToFriends) => Text('$greetToFriends'),
+              )",
+              style: theme.of(context).textTheme.headlineMedium,
+            ),
+         ],
+       ),
+     ),
+     floatingActionButton: FloatingActionButton(
+       onPressed: () async {
+          await ref.read(counterNotifier.notifier).asyncAddName("Ben"); // Future<void>
+       },
+       tooltip: "Add friend",
+       child: const Icon(Icons.add),
+     ),
+   );
+  }
+}
 ```
+
