@@ -436,10 +436,10 @@ showDialog(
 // e.g.
 showDialog(
   context: context,
-  builder: (BuilderContext context) => AlertDialog(
+  builder: (BuildContext context) => AlertDialog(
     title: Text('Hello!'),
     content: Text('This is alert dialog'),
-    action: <Widget>[
+    actions: <Widget>[
       TextButton(
         child: const Text('Ok'),
         onPressed: () => Navigator.of("ok"),
