@@ -236,13 +236,15 @@ class CounterNotifier extends _$CounterNotifier {
   
   void increment() async {
     final currentValue = state.valueOrNull;
+
+    // AsyncValueがdata以外はnullが返る
     if (currentValue == null) {
       return;
     }
     
-    seconds = const AsyncLoading();
-    await Future<void>.delayed(const Duration((seconds + 1));
-    state = AsyncValue.data(currentValue + 1); // seconds
+    state = const AsyncLoading(); // 状態をloadingにする
+    await Future<void>.delayed(const Duration(seconds:1));
+    state = AsyncValue.data(currentValue + 1);
   }
 }
 ```
@@ -305,5 +307,63 @@ Raw<Future<int>> fakeSumApi(FakeSumApiRef ref) async {
   await Future.delayed(const Duration(seconds: 1));
   return firstApiResult + secondApiResult;
 } // fakeSumApiProvider
+```
+
+## Providerから値を取得する方法
++ ref.watch()メソッド
++ ref.read()メソッド
+
+### watch()メソッド
++ build()メソッド内部でwatchするとProviderの状態が変化した場合に, build()メソッドが走る.
++ 複数のwatch()メソッドによる状態変化のループによって, 無限ループに陥らないように注意すること.
+
+### read()メソッド
++ その時点でのProviderの状態を取得する
++ build()メソッドは走らない.
++ onPress()内部などユーザートリガーのイベントやStateのライフサイクルイベントで使う.
+
+## select()メソッドによる不要な再描画を防ぐ
++ 状態(集合)のうち, 指定した一部の要素だけ変化した場合にbuild()メソッドを走らせることで再描画を極力減らす.
+```
+// 状態 Point
+class Point {
+  Point(this.x, this.y);
+  int x;
+  int y;
+}
+
+// Provider
+@riverpod
+class AsyncPointNotifier extends _$AsyncPointNotifier {
+
+  @override
+  Future<Point> build() {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    return Point(0,0);
+  }
+  
+  @override
+  void plusOne() async {
+    final currentValue = state.valueOrNull;
+    if (currentValue == null) {
+      return;
+    }
+    
+    state = const AsyncLoading();
+    await Future<void>.delayed(const Duration(seconds: 1));
+    state = AsyncValue.data(Point(currentValue.x + 1, currentValue.y + 1));
+  }
+}
+
+// Providerを使う側
+class HomePage extends Consumerwidget {
+  const HomePage({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final x = await ref.watch(asyncPointNotifier.select((point) => point.x));
+    ...
+  }
+}
 ```
 
