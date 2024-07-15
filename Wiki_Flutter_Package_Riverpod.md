@@ -367,3 +367,28 @@ class HomePage extends Consumerwidget {
 }
 ```
 
+## Providerのライフサイクル
++ コード生成したProviderは, 購読されなくなるとGCで消される.
++ 複数の画面を跨いで状態を共有したいケースでは, 常にメモリ上にProviderを配置しておく.
++ アプリ起動中, 常にメモリ上にProviderを配置したいケースでは@Riverpotを用いる.
+
+### GCの削除スコープからProviderを外す方法
++ @Riverpodを用いる
+```
+@Riverpod(keepAlive: true)
+class AsyncCounterNotifier extends _$AsyncCounterNotifier {
+  @override
+  Future<int> build() => 0;
+
+  void increment() async {
+    final currentValue = state.valueOrNull;
+    if (currentValue == null) {
+      return;
+    }
+    
+    state = const AsyncLoading(); // loading state
+    await Future<void>.delayed(const Duration(seconds: 1));
+    state = AsyncValue.data(currentValue + 1);
+  }
+}
+```
