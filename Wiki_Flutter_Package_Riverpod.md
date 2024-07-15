@@ -197,6 +197,8 @@ class CounterNotifier extends _$CounterNotifier {
 
 ## 非同期Providerの戻り値はAsyncValue型
 + 非同期の値を安全に扱うためのヘルパークラス
++ AsyncValue
++ Tは状態を決めるキーワード: e.g. T=String: 'loading', 'error', 'data'
 
 ### 例
 + 状態: loading, error, data
@@ -207,6 +209,7 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Providerの戻り値がFuture<String>ではなく, AsyncValue<T>クラスでラップされている.
     final AsyncValue<String> greet = ref.watch(asyncGreetProvider);
     
     return Center(
@@ -219,3 +222,88 @@ class HomePage extends ConsumerWidget {
   }
 }
 ```
+
+## クラスベースの非同期型Providerの更新にもAsyncValue<T>を用いる
+```
+@riverpod
+class CounterNotifier extends _$CounterNotifier {
+  
+  @override
+  Future<int> build() async {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    return 0;
+  }
+  
+  void increment() async {
+    final currentValue = state.valueOrNull;
+    if (currentValue == null) {
+      return;
+    }
+    
+    seconds = const AsyncLoading();
+    await Future<void>.delayed(const Duration((seconds + 1));
+    state = AsyncValue.data(currentValue + 1); // seconds
+  }
+}
+```
++ AsyncValue型は, 次の3つの状態のどれかをとる. loading, error, data
+
+## Raw型によるラッピングでAsyncValue型の使いづらさを解消
++ AsyncValue型は, 複数の非同期Providerが絡むと使いづらい
+```
+// e.g. 使いづらい例
+
+// async provider: 1
+@riverpod
+Future<int> fakeFirstApi(FakeFirstApiRef ref) async {
+  await Future.delayed(const Duration(seconds: 1));
+  return 1;
+} // fakeFirstApiProvider
+
+// async provider: 2
+@riverpod
+Future<int> fakeSecondApi(FakeSecondApiRef ref) async {
+  await Future.delayed(const Duration(seconds: 1));
+  return 2;
+} // fakeSecondApiProvider
+
+// integrated async provider with 1 and 2
+@riverpod
+Future<int> fakeSumApi(FakeSumApiRef ref) async {
+  // AsyncValue<int>が扱いづらい
+  final AsyncValue<int> firstApiResult = ref.watch(fakeFirstApiProvider);
+  final AsyncValue<int> secondApiResult = ref.watch(fakeSecondApiProvider);
+  await Future.delayed(const Duration(seconds: 1));
+  return firstApiResult.data + secondApiResult.data;
+} // fakeSumApiProvider
+```
++ 解決策: Providerの戻り値の型がAsyncValue<T>ではなく, Future<T>だと良い.
++ Providerの戻り値であるFuture<T>をRaw型でラップすると, 呼び出し側でFuture<T>が得られる.
+
+```
+// e.g. 改良版
+
+// async provider: 1
+@riverpod
+Raw<Future<int>> fakeFirstApi(FakeFirstApiRef ref) async {
+  await Future.delayed(const Duration(seconds: 1));
+  return 1;
+} // fakeFirstApiProvider
+
+// async provider: 2
+@riverpod
+Raw<Future<int>> fakeSecondApi(FakeSecondApiRef ref) async {
+  await Future.delayed(const Duration(seconds: 1));
+  return 2;
+} // fakeSecondApiProvider
+
+// integrated async provider with 1 and 2
+@riverpod
+Raw<Future<int>> fakeSumApi(FakeSumApiRef ref) async {
+  final int firstApiResult = await ref.watch(fakeFirstApiProvider);
+  final int secondApiResult = await ref.watch(fakeSecondApiProvider);
+  await Future.delayed(const Duration(seconds: 1));
+  return firstApiResult + secondApiResult;
+} // fakeSumApiProvider
+```
+
