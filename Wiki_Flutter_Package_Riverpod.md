@@ -426,7 +426,7 @@ Raw<Future<String>> asyncGreet(AsyncGreet ref, String message) async {
 ### クラスベース
 ```
 @riverpod
-class GreetNotifier extends _$GreetNotifier {
+class AsyncGreetNotifier extends _$AsyncGreetNotifier {
   
   @override
   Future<String> build(String message) async {
@@ -434,7 +434,7 @@ class GreetNotifier extends _$GreetNotifier {
     return 'Hello $message';
   }
 
-  void addName(String name) async {
+  void asyncAddName(String name) async {
     final currentValue = state.valueOrNull;
     if (currentValue == null) {
       return;
@@ -445,4 +445,26 @@ class GreetNotifier extends _$GreetNotifier {
     state = AsyncValue.data("${currentValue}, ${name}!");
   }
 }
+```
+
+### 利用側
+```
+class HomePage extends ConsumerWidget {
+  const HomePage({super.key, required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncGreetNotifier = asyncGreetNotifierProvider('Hello');
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: const Text('Async greeting demo'),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAligment: MainAxisAlignment.center,
+          children: <Widget>[
+            const 
 ```
