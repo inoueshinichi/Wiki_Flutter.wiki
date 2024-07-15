@@ -1,5 +1,4 @@
-# アプリのストアへのリリース方法の基本
-+ GooglePlayストアへのAndroidのリリース方法
+# GooglePlayストアへのAndroidのリリース方法
 
 ## 参考
 + アプリへの署名(Google) https://developer.android.com/studio/publish/app-signing?hl=ja
