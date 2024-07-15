@@ -7,7 +7,7 @@
 ## Shared Preference パッケージ
 + 設定情報の管理
 + key=value形式
-+ '$ flutter pub add shared_preference'
++ '$ flutter pub add shared_preferences'
 + Androidでは, SharedPreferencesクラスを使用する
 + iOSでは, UserDefaultsクラスを利用する
 
