@@ -5,6 +5,9 @@
 + 
 
 ## Riverpod パッケージ
++ 状態管理のメジャー版
++ 日本における開発事例が多い
++ Flutterの状態管理の思想からは外れている
 + 依存性の注入によるサービスロケータパターン
 
 ## Riverpod関連のパッケージ
@@ -167,3 +170,26 @@ class CounterNotifier extends _$CounterNotifier {
 }
 ```
 
+## 非同期処理のProvider
++ Future型やStream型を提供するProvider
+
+### 関数ベース(非同期)
+```
+@riverpod
+Future<String> asyncGreet(AsyncGreetRef ref) async {
+  await Future.delayed(const Duration(seconds: 1)); // python asincioのasyncio.sleep()と同じ
+  return 'Async provider of riverpod with function base';
+}
+```
+
+### クラスベース(非同期)
+```
+@riverpod
+class CounterNotifier extends _$CounterNotifier {
+  
+  @override
+  Future<int> build() async {
+    await Future.delayed(const Duration(seconds: 1));
+    return 0;
+  }
+```
