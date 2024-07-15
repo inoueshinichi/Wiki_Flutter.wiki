@@ -1,4 +1,4 @@
-# 主要パッケージ
+# Flutter/Dartの主要パッケージ
 
 ## 参考
 + pub.dev: https://pub.dev
