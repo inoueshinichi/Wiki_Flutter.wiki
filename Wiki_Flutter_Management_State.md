@@ -73,6 +73,11 @@ setState(() => {
 
 ## InheritedWidgetによる状態管理
 
+| メソッドシンボル | 計算時間 | リビルド ｜ 戻り値 | 利用可能タイミング |
+| :-- | :-- | :-- | :-- |
+| findAncestorWidgetOfExactType | O(n) | x | Widgetのサブクラス | initState()呼び出し後 |
+| dependOnInheritedWidgetOfExactType | O(1) | ⚪︎ | InheritedWidgetのサブクラス | - |
+| getElementforInheritedWidgetOfExactType | O(1) | x | InheritedWidgetのサブクラス | - |
 
 ## Providerパッケージによる状態管理
 
