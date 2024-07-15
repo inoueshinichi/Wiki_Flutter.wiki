@@ -5,7 +5,7 @@
 + 
 
 ## Riverpod パッケージ
-+ 状態管理のメジャー版
++ 状態管理
 + 日本における開発事例が多い
 + Flutterの状態管理の思想からは外れている
 + 依存性の注入によるサービスロケータパターン
@@ -179,7 +179,7 @@ class CounterNotifier extends _$CounterNotifier {
 Future<String> asyncGreet(AsyncGreetRef ref) async {
   await Future.delayed(const Duration(seconds: 1)); // python asincioのasyncio.sleep()と同じ
   return 'Async provider of riverpod with function base';
-}
+} // ConsumerWidgetで取得する際は, AsyncValue型でラップされる
 ```
 
 ### クラスベース(非同期)
@@ -191,5 +191,31 @@ class CounterNotifier extends _$CounterNotifier {
   Future<int> build() async {
     await Future.delayed(const Duration(seconds: 1));
     return 0;
+  } // ConsumerWidgetで取得する際は, AsyncValue型でラップされる
+}
+```
+
+## 非同期Providerの戻り値はAsyncValue型
++ 非同期の値を安全に扱うためのヘルパークラス
+
+### 例
++ 状態: loading, error, data
+```
+// asyncGreetProviderを監視するWidget
+class HomePage extends ConsumerWidget {
+  const HomePage({Key? key}): super(key: key);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<String> greet = ref.watch(asyncGreetProvider);
+    
+    return Center(
+      child: greet.when(
+        loading: () => const Text('Loading'),
+        error: (e, st) => Text(e.toString()), 
+        data: (greet) => Text(greet),
+     ),
+    );
   }
+}
 ```
