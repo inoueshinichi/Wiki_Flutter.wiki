@@ -14,6 +14,38 @@ void main() {
 ```
 
 ## Providerへのアクセス
+| Method | Content |
+| :-- | :-- |
+| ref.watch(SomeProvider) | 値の変化を監視. 値が変化したら対象のWidgetをリビルド. |
+| ref.read(SomeProvider) | 値を監視せず, その時のProviderにアクセスして値を参照. リビルドはしない. |
+| ref.listen(SomeProvider, (prev, next) { ... }) | 値の変化を監視をする. リビルドはしない. |
+
+```
+// ref.watch
+Consumer(
+  builder: (BuildContext context, WidgetRef ref, Widget child) {
+    ref.watch(SomeProvider);
+  },
+);
+
+// ref.read
+Consumer(
+  builder: (BuildContext context, WidgetRef ref, Widget child) {
+    ref.read(SomeProvider);
+  },
+);
+
+// ref.listen
+Consumer(
+  builder: (BuildContext context, WidgetRef ref, Widget child) {
+    ref.listen(SomeProvider, (pref, next) {
+      ...
+    },
+  ),
+);
+```
+
+## Providerへのアクセス時に使用するクラス
 | Widget | Content |
 | :-- | :-- |
 | StatelessWidget | - |
