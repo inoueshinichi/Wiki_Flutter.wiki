@@ -1,4 +1,4 @@
-# 状態管理手法のProviderパターン
+# Providerによる状態管理
 + Google標準
 + Googleもメインでこの方法を利用している
 
@@ -76,6 +76,21 @@ class SomeState extends State<SomeStatefulWidget> {
   }
   
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+  }
+  
+  @override
+  void didUpdateWidget(SomeStatefulWidget oldWidget) {
+    super.didUpdateWidget(oldWidget)
+  }
+  
+  @override
+  void dispose() {
+    super.dispose();
+  }
+  
+  @override
   Widget build(BuildContext context) {
     return Consumer(
       builder: (BuildContext context, WidgetRef ref, Widget child) {
@@ -86,3 +101,45 @@ class SomeState extends State<SomeStatefulWidget> {
 }
 ```
 
+#### ConsumerState
++ 元々のStateクラスによる状態管理
++ Providerによる状態管理
++ 上記の2つの状態管理手法が混ざる
+```
+class SomeStatefulWidget extends StatefulWidget {
+  const SomeStatefulWidget({super.key});
+  
+  @override
+  ConsumerState<SomeStatefulWidget> createState() => SomeConsumerState;
+}
+
+class SomeConsumerState extends State<SomeStatefulWidget> {
+  const SomeConsumerState({super.key});
+  
+  @override
+  void initState() {
+    super.initState();
+    ref.read(SomeProvider);
+  }
+  
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+  }
+  
+  @override
+  void didUpdateWidget(SomeStatefulWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
+  
+  @override
+  Widget build(BuildContext context, WidgetRef ref, Widget child) {
+    return Text(ref.watch(SomeProvider);
+  }
+}
+```
