@@ -45,6 +45,60 @@ Consumer(
 );
 ```
 
+## Providerアクセス時のリビルド条件を制御する
++ SomeProvider.select((Repository) => monitoredValue)
+
+```
+// 状態変数
+class Repository {
+  final int? bar;
+  final int? baz;
+  
+  const Repository({this.bar, this.baz});
+}
+
+// Provider
+final repoProvider = SomeProvider<Repository>((Ref ref) => Repository(10, 15));
+
+~~~
+
+Consumer(
+  builder: (BuildContext context, WidgetRef ref, Widget child) {
+    // 状態変数(Repository.bar)の変化のみを監視する
+    var bar = ref.watch(repoProvider.select((repo) => repo.bar));
+    return Text($bar);
+  },
+); 
+```
+
+## Providerから他のProviderへのアクセス
++ worldProviderの値が変化するとMonitorWidgetがリビルドする.
+```
+helloProvider ---> worldProvider
+     ↑        間接      ↑
+     ----------------- MonitorWidget
+```
+
+```
+e.g.
+
+final worldProvider = SomeProvider((Ref ref) => 0);
+final helloProvider = SomeProvider((Ref ref) => ref.watch(worldProvider) * 2);
+
+class MonitorWidget extends StatelessWidget {
+  const MonitorWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget child) {
+        return Text(ref.watch(helloProvider);
+      },
+    );
+  }
+}
+```
+
 ## Providerへのアクセス時に使用するクラス
 | Widget | Content |
 | :-- | :-- |
