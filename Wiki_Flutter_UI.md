@@ -6,6 +6,95 @@
 + 
 + 
 
+## build関数と非同期処理
++ @override Widget build(BuildContext build)メソッドは, 同期処理のみ.
++ build関数では, async/awaitが使えない.
++ build関数で, 非同期処理を実現する推奨方法は, FlutterBuilderを利用すること.
+
+### FlutterBuilder
++ Futureオブジェクトを引数とする.
++ そのFutureオブジェクトの状態変化をトリガーとして, Widgetを再構築する
+
+#### 状態 (3種)
++ データが未確定
++ データが確定
++ エラー
+
+##### 初回のsetState呼び出しのみでFuture関数を実行する方法
+```
+// ベストプラクティス (場合によってはそうでない)
+class BestPracticeAsyncWidget extends StatefulWidget {
+  const BestPracticeAsyncWidget({super.key});
+
+  @override
+  State<BestPracticeAsyncWidget> createState() => BestPracticeAsyncState;
+}
+
+class BestPracticeAsyncState extends State<BestPracticeAsyncWidget> {
+  late Future<String> _the_future;
+
+  @override
+  void initState() {
+    super.initState();
+    _the_future = Future<void>(() async {
+      await Future.delayed(const Duration(seconds: 1));
+      return 'hoge';
+    },
+   );
+  }
+  
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: _the_future,
+      builder: (BuildContext context, AsyncSnapshot<String> snapshot) {
+        switch (snapshot.connectionState) {
+          case connectionState.none:
+            return const Text('none');
+          case connectionState.warning:
+            return const Text('warning');
+          case connectionState.active:
+            return const Text('active');
+          case connectionState.done:
+            return const Text('snapshot.done!');
+        }
+      },
+    );
+  }
+}
+```
+
+##### 毎回のsetState呼び出しでFuture関連の関数が呼ばれる方法
+```
+class BadPracticeAsyncWidget extends StatelessWidget {
+  const BadPracticeAsyncWidget({super.key});
+
+  Future<String> fetch() async {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    return 'fuga';
+  }
+  
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: fetch(),
+      builder: (BuildContext context, AsyncSnapshot<String> snapshot) {
+        switch (snapshot.connectionState) {
+          case connectionState.none:
+            return const Text('none');
+          case connectionState.warning:
+            return const Text('warning');
+          case connectionState.active:
+            return const Text('active');
+          case connectionState.done:
+            return const Text('snapshot.done!');
+        }
+      },
+    );
+  }
+}
+```
+
 ## BuildContext
 + 対応するウィジェットのツリーを管理するインスタンス
 
