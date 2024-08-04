@@ -149,6 +149,96 @@ Consumer(
 
 ```
 
+## Provider
++ 利用者に値の操作はさせず, 参照のみ許可する.
+```
+final fooProvider = Provider((Ref ref) => "foo");
+
+class FooWidget extends StatelessWidget {
+  const FooWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer(
+      builder: (BuildContext context, Ref ref, Widget child) {
+        return Text(ref.watch(fooProvider));
+      },
+    );
+  }
+}
+```
+
+## StateProvider
++ 値の操作と参照を許可.
+
+```
+final fooProvider = StateProvider((Ref ref) => 0);
+
+class FooWidget extends StatelessWidget {
+  const FooWidget({super.key});
+  
+  @override
+  Widget build(BuildContext context) {
+    ~~~
+    Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget child) {
+        return Text(ref.watch(fooProvider).state);
+      },
+    );
+    
+    ~~~
+    Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget child) {
+        return ElevatedButton(
+          onPressed: () => ref.read(fooProvider.notifier).state++;
+        );
+      }
+    );
+  }
+}
+```
+
+## StateNotifierProvider
++ 利用者に値の操作と参照を許可する. ただし, 操作方法は, 公開しているメソッド経由のみ.
++ StateNotifierProviderで管理する状態はイミュータブルが前提.
+
+```
+@immutable // 不変
+class Foo {
+  final int value;
+  const Foo(this.value);
+}
+
+class FooController extends StateNotifier<Foo> {
+  FooController() : super(const Foo(0));
+  
+  void increment() {
+    state = Foo(state.value + 1);
+  }
+}
+
+~~~
+final fooProvider = StateNotifierProvider<FooController, Foo>((Ref ref) => FooController());
+
+class FooWidget extends StatelessWidget {
+  const FooWidget({super.key});
+  
+  @override
+  Widget build(BuildContext context) {
+    ~~~
+    Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget child) => Text(ref.watch(fooProvider).value),
+    );
+    
+    ~~~
+    Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget child) {
+        ref.read(fooProvider.notifier/*State*/).increment();
+      }.
+    );
+  }
+}
+```
 
 ## Providerへのアクセス時に使用するクラス
 | Widget | Content |
