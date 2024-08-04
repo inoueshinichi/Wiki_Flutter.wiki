@@ -204,21 +204,21 @@ class FooWidget extends StatelessWidget {
 
 ```
 @immutable // 不変
-class Foo {
+class ImmutableFoo {
   final int value;
   const Foo(this.value);
 }
 
-class FooController extends StateNotifier<Foo> {
-  FooController() : super(const Foo(0));
+class FooController extends StateNotifier<ImmutableFoo> {
+  FooController() : super(const ImmutableFoo(0));
   
   void increment() {
-    state = Foo(state.value + 1);
+    state = ImmutableFoo(state.value + 1);
   }
 }
 
 ~~~
-final fooProvider = StateNotifierProvider<FooController, Foo>((Ref ref) => FooController());
+final fooProvider = StateNotifierProvider<FooController, ImmutableFoo>((Ref ref) => FooController());
 
 class FooWidget extends StatelessWidget {
   const FooWidget({super.key});
@@ -235,6 +235,119 @@ class FooWidget extends StatelessWidget {
       builder: (BuildContext context, WidgetRef ref, Widget child) {
         ref.read(fooProvider.notifier/*State*/).increment();
       }.
+    );
+  }
+}
+```
+
+## ChangeNotifierProvider
++ ミュータブルな状態を扱うStateNotifierProvider
++ イミュータブルな状態を扱う場合はStateNotifierProviderを使う
+
+```
+class MutableFoo {
+  int value; // ※ final修飾子がついていない！
+  MutableFoo(this.value);
+}
+
+class FooController extends ChangeNotifier {
+  MutableFoo foo;
+  FooController() : foo = MutableFoo(0);
+  void increment() {
+    foo.value++;
+    notifyListeners(); // notifyListeners()を呼び出して変更を通知する.
+  }
+}
+
+~~~
+final fooProvider = ChangeNotifierProvider((Ref ref) => FooController());
+
+class FooWidget extends StatelessWidget {
+  const FooWidget({super.key});
+  
+  @override
+  Widget build(BuildContext context) {
+    ~~~
+    Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget child) => Text(ref.watch(fooProvider).value),
+    );
+    
+    ~~~
+    Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget child) {
+        ref.read(fooProvider.notifier/*State*/).increment();
+      }.
+    );
+  }
+}
+```
+
+## FutureProvider
++ 非同期処理を行う. 値の参照のみ.
++ 非同期処理の進行状態を`loading`, `error`, `data`の3種類で管理する
+```
+final fooProvider = FutureProvider<String>((Ref ref) async {
+  await Future.delayed(const Duration(seconds: 3));
+  return "foo after 3 [s]";
+});
+
+~~~
+class FooWidget extends StatelessWidget {
+  const FooWidget({super.key});
+  
+  @override
+  Widget build(BuildContext context) {
+    return Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget child) {
+        return ref.watch(fooProvider)
+          .switch(
+            data: (foo) => Text(foo),
+            error: (e, st) => const Text('Future Error'),
+            loading: => const Text('Loading...'),
+          );
+      },
+    );
+  }
+}
+```
+
+## StreamProvider
++ Stream(非同期なイベント)を扱うプロバイダ
++ FutureProviderのStream版
+```
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:stream_map/model/user.dart';
+
+final fooProvider = StreamProvider((Ref ref) {
+  // Firebase with firestore
+  final collection = FirebaseFirestore.instance.collection('users');
+  
+  // データ (Map型)を取得
+  final stream = collection.snapshots().map(
+    // CollectionのデータからUserクラスを生成
+    (elem) => elem.docs.map((e) => User.fromJson(e.data())).toList();
+
+  //final controller = StreamController();
+  //controller.add("Hello");
+  return controller.stream; // Stream<User?>
+});
+
+~~~
+class FooWidget extends StatelessWidget {
+  const FooWidget({super.key});
+  
+  @override
+  Widget build(BuildContext context) {
+    return Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget child) {
+        final asyncValue /* AsyncValue<User?> */ = ref.watch(streamProvider);
+        return asyncValue.switch(
+          data: (user) => user != null ? MyUserPage() : SignupPage(),
+          loading: () => const CircularProgressIndicator(),
+          error: (err, st) => Text("Error: ${err}, StackTrace: ${st}"),
+        );
+      },
     );
   }
 }
