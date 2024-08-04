@@ -19,13 +19,14 @@ UIを動的に変化させたい場合は,<br>
 | :-- | :-- | :-- |
 | StatefulWidget | 公式 | StateクラスとsetState()による方法 |
 | InheritedWidget | 公式 | O(1)で子孫ウィジェットから参照する. dependOnInheritedWidgetOfExactType()とgetElementForInheritedWidgetOfExactType() |
-| StreamBuilder| | 公式 | BLoC (Business Logic of Component)の基礎. デフォルトで非同期処理に対応. |
+| InheritedModel | 公式 | InheritedWidgetのサブクラス. InheritedWidgetによる変更を購読している子孫ウィジェットの中で, 一部のウィジットのみに変更を通知したい場合に使用する. |
+| StreamBuilder| 公式 | BLoC (Business Logic of Component)の基礎. デフォルトで非同期処理に対応. |
 | Providerパッケージ | 公式認(3rd) | InheritedWidgetによる状態管理手法をラッピング |
-| Reduxパターン | React系 | 一箇所で状態管理. データの更新方向が一方通行. |
+| Reduxパターン | 3rd | 一箇所で状態管理. データの更新方向が一方通行. |
 | Riverpotパッケージ | 3rd | 状態管理手法を完全にFlutterの規則から切り離した独自の手法. React志向. 日本の開発だとこれが多い. |
 
-## StatefullWidgetによる状態管理
-+ StatufullWidgetを継承したウィジェットクラスは不変なオブジェクト(Stateless)
+## StatefulWidgetによる状態管理
++ StatefulWidgetを継承したウィジェットクラスは不変なオブジェクト(Stateless)
 + 必ず1対1でStateオブジェクトを生成するメソッドを持つ.
 + buildメソッドはStateオブジェクトが担当する.
 + Stateオブジェクトは, 状態を持つ(可変)であるため任意のフィールドに任意の値を保持, 更新できる.
@@ -97,6 +98,25 @@ setState(() => {
                                  |
                                <UI_*>
 
+// StatefulWidgetクラスにIhneritedWidgetクラス経由でStateクラスを参照する関数of()を実装する
+e.g.
+class MyStatefulWidget extends StatefulWidget {
+  MyStatefulWidget({
+    Key? key, 
+    this.child,
+  }) : super(key: key);
+
+  @override
+  MyState createState() => MyState();
+
+  static MyState of(BuildContext context, {bool rebuild = true}) {
+    if (rebuild) {
+      MyInheritedwidget? inherited = context.dependOnInheritedWidgetOfExactType<MyInheritedWidget>()
+      return inherited!.data;
+    }
+
+    // リビルドされない
+    In
 ```
 
 ### InheritedWidgetの取得方法
@@ -121,11 +141,20 @@ setState(() => {
 + 計算時間O(1)
 + `Element<T extends InheritedWidget>? getElementForInheritedWidgetOfExactType()`
 
+```
+
+
+## InheritedModelによる状態管理
++ 文字列キー(aspect)を送信元のUIから送って, aspectに該当する子孫ウィジェットだけに更新を伝える.
+
+
 ## StreamBuilderによる状態管理(BLoC)
 + BLoCクラスとしてロジックをUIと分離する.
 + BLoCでは, StreamControllerの*.sink.add()を用いて, streamに状態変数を書き込む.
 + BLoCでは, stream変数(Stream<T>)を外部公開する.
 + BLoCでは, stream変数を更新する非同期関数を定義しておく.
++ UI側では, StreamBuilderを使う.
++ UI側では, StreamBuilderを利用したUIのみが更新されるので再描画の効率がとても高い.
 
 
 
