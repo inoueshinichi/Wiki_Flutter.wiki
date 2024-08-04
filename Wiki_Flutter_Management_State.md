@@ -1,5 +1,5 @@
 # 状態管理の基本
-UIは「buildメソッドの戻り値」の結果によって決定され,<br>
++ UIは「buildメソッドの戻り値」の結果によって決定され,<br>
 「buildメソッドが状態を参照する」ことで,<br>
 その時点でのUI構築結果を計算する.<br>
 UIを動的に変化させたい場合は,<br>
@@ -20,11 +20,14 @@ UIを動的に変化させたい場合は,<br>
 | StatefulWidget + setState()とコンストラクタ引数 | 公式 | ReactのPropsと同じ考え方 |
 | InheritedWidget | 公式 | O(1)で子孫ウィジェットから参照する. dependOnInheritedWidgetOfExactType()とgetElementForInheritedWidgetOfExactType() |
 | InheritedModel | 公式 | InheritedWidgetのサブクラス. InheritedWidgetによる変更を購読している子孫ウィジェットの中で, 一部のウィジットのみに変更を通知したい場合に使用する. |
-| StreamBuilder| 公式 | BLoC (Business Logic of Component)の基礎. デフォルトで非同期処理に対応. StreamBuilderは, StatefulWidgetのサブクラス. |
+| StreamBuilder | 公式 | BLoC (Business Logic of Component)の基礎. デフォルトで非同期処理に対応. StreamBuilderは, StatefulWidgetのサブクラス. |
 | BLoC + InheritedWidget | 公式 | StreamBuilderによるBLoCとInheritedWidgetによるStateクラスへの高効率アクセス. |
-| Providerパッケージ | 公式認(3rd) | InheritedWidgetによる状態管理手法をラッピング |
-| Reduxパターン | 3rd | 一箇所で状態管理. データの更新方向が一方通行. |
-| Riverpotパッケージ | 3rd | 状態管理手法を完全にFlutterの規則から切り離した独自の手法. React志向. 日本の開発だとこれが多い. |
+| Redux | 3rd | 一箇所で状態管理. データの更新方向が一方通行. |
+| Provider | 公式認(3rd) | InheritedWidgetによる状態管理手法をラッピング |
+| BLoC + Provider | 公式 | BLoCとProviderの組み合わせ |
+| Scoped Model | 公式 | GoogleのOS(Fuchsia)で利用されているパターン |
+| Scoped Model + Provider | 公式 | - |
+| Riverpot | 3rd | 状態管理手法を完全にFlutterの規則から切り離した独自の手法. React志向. 日本の開発だとこれが多い. |
 
 ## StatefulWidget + setState() + コンストラクタ引数 による状態管理
 + StatefulWidgetを継承したウィジェットクラスは不変なオブジェクト(Stateless)
@@ -261,11 +264,9 @@ return ElevatedButton(
     <UI_A>        <UI_B>
 ```
 
+## Reduxによる状態管理手法
 
-## Providerパッケージによる状態管理
+## Providerによる状態管理手法
 
-## Riverpodパッケージによる状態管理
-+ Provider機能
-+ 〇〇機能
-+ ▫️▫️機能
 
+## Riverpodによる状態管理手法
