@@ -149,6 +149,23 @@ Consumer(
 
 ```
 
+## プロバイダに別名をつける
+```
+final fooProvider = StateProvider.family<int,int>((Ref ref, int value) => value);
+final barProvider = StateProvider<int>((Ref ref) => throw UnimplementedError());
+
+ProviderScope(
+  overrides: [
+    barProvider.overrideWith((Ref ref) => ref.watch(fooProvider(100)),
+  ],
+  child: Consumer(
+    builder: (BuildContext context, WidgetRef ref, Widget child) {
+      return Text(ref.watch(barProvider);
+    },
+  ),
+);
+```
+
 ## Provider
 + 利用者に値の操作はさせず, 参照のみ許可する.
 ```
