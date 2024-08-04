@@ -21,6 +21,7 @@ UIを動的に変化させたい場合は,<br>
 | InheritedWidget | 公式 | O(1)で子孫ウィジェットから参照する. dependOnInheritedWidgetOfExactType()とgetElementForInheritedWidgetOfExactType() |
 | InheritedModel | 公式 | InheritedWidgetのサブクラス. InheritedWidgetによる変更を購読している子孫ウィジェットの中で, 一部のウィジットのみに変更を通知したい場合に使用する. |
 | StreamBuilder| 公式 | BLoC (Business Logic of Component)の基礎. デフォルトで非同期処理に対応. StreamBuilderは, StatefulWidgetのサブクラス. |
+| BLoC + InheritedWidget | 公式 | StreamBuilderによるBLoCとInheritedWidgetによるStateクラスへの高効率アクセス. |
 | Providerパッケージ | 公式認(3rd) | InheritedWidgetによる状態管理手法をラッピング |
 | Reduxパターン | 3rd | 一箇所で状態管理. データの更新方向が一方通行. |
 | Riverpotパッケージ | 3rd | 状態管理手法を完全にFlutterの規則から切り離した独自の手法. React志向. 日本の開発だとこれが多い. |
@@ -155,12 +156,17 @@ static MyState of(BuildContext context, String aspect) {
 
 ## StreamBuilderによる状態管理(BLoC)
 + BLoCクラスとしてロジックをUIと分離する.
++ BLoCパターンは, そもそも非同期対応(Streamクラスを使う)なので,実装の手戻りが少ない.
++ BLoCパターンでは, setState()を呼ぶ必要がない.
 + BLoCでは, StreamControllerの*.sink.add()を用いて, streamに状態変数を書き込む.
 + BLoCでは, stream変数(Stream<T>)を外部公開する.
 + BLoCでは, stream変数を更新する非同期関数を定義しておく.
 + UI側では, StreamBuilderを使う.
-+ UI側では, StreamBuilderを利用したUIのみが更新されるので再描画の効率がとても高い.
++ UI側では, 各Streamクラス毎にStreamBuilderのbuilder関数が呼ばれるだけなので高効率.
 
+### 課題
++ 各WidgetにBLoCクラスをコンストラクタで渡している.
++ 解決策としては, InheritedWidget経由でBLoCインスタンスが存在するクラスにアクセスする.
 ```
 // Process (Interface)
 class CountRepository {
@@ -211,7 +217,7 @@ void initState() {
 
 ~~
 
-// StreamBuilderの利用@更新UI
+// StreamBuilderの利用@受信側UI
 @override
 Widget build(BuildContext context) {
   return StreamBuilder<int>(
@@ -225,8 +231,41 @@ Widget build(BuildContext context) {
     }
   );
 }
+
+~~
+// BLoCの更新メソッドの利用@送信側UI
+return ElevatedButton(
+  onPress:() {
+    counterBloc.incrementCounter();
+  },
+  child: const Icon(Icons.add),
+)
 ```
+
+## BLoC + InheritedWidgetによる状態管理
++ 登場人物
+1. BLoC(StreamController + 更新関数 + 状態変数)
+2. InheritedWidget
+3. StatefulWidget
+4. State
+
+```
+    <StatefulWidget> ----- <State>
+        ↑ |- <Repo>           |- <BLoC>
+        | |- child            |- widget.child
+        | |- of()             |- widget.repo
+        |
+    <InheritedWidget>
+     |             ↑
+     ↓ 受信         | 送信
+    <UI_A>        <UI_B>
+```
+
 
 ## Providerパッケージによる状態管理
 
 ## Riverpodパッケージによる状態管理
++ Provider機能
++ 〇〇機能
++ ▫️▫️機能
+
