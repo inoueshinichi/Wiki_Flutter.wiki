@@ -19,6 +19,8 @@ void main() {
 | ref.watch(SomeProvider) | 値の変化を監視. 値が変化したら対象のWidgetをリビルド. |
 | ref.read(SomeProvider) | 値を監視せず, その時のProviderにアクセスして値を参照. リビルドはしない. |
 | ref.listen(SomeProvider, (prev, next) { ... }) | 値の変化を監視をする. リビルドはしない. |
+| ref.refresh(SomeProvider) | プロバイダーを即時初期状態に戻して, 再評価する. |
+| ref.invalidate(SomeProvider) | 次のフレームでプロバイダーの状態を戻して, 再評価する. |
 
 ```
 // ref.watch
@@ -98,6 +100,37 @@ class MonitorWidget extends StatelessWidget {
   }
 }
 ```
+
+## Providerの種類
++ アクセス権限などの制御関連やStream専用のProviderなど様々な種類が存在する.
+
+| Provider | Note |
+| :-- | :-- |
+| Provider | 利用者に値の操作はさせず, 参照のみ許可 |
+| StateProvider | 利用者に値の操作と参照の両方を許可 |
+| StateNotifierProvider | 利用者に値の操作と参照の両方を許可. ただし, 操作方法は, 公開しているメソッドを使用する. |
+| ChangeNotifierProvider | ミュータブルな状態を扱うStateNotifierProvider. |
+| FutureProvider | 非同期なFuture処理を扱うProvider. 値の参照のみ許可 |
+| StreamProvider | 非同期なStream処理を扱うProvider. 値の参照のみ許可 |
+
+## プロバイダに引数を渡す方法 (family)
+```
+e.g.
+final fooProvider = StateProvider<int>((Ref ref) => 0);
+final barProvider = StateProvider.family<int, int>((Ref ref, int v) {
+  return ref.watch(fooProvider) * v;
+});
+
+~~~
+
+Consumer(
+  builder: (BuildContext context, WidgetRef ref, Widget child) {
+    return Text(ref.watch(barProvider(100)));
+  }
+);
+
+```
+
 
 ## Providerへのアクセス時に使用するクラス
 | Widget | Content |
