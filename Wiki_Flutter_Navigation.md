@@ -5,27 +5,26 @@
 + Navigator ver1のNamed Routesは, 非推奨 (> Flutter 3.16.x)
 + Android/iOS用の戻るボタンが自動で付与される.
 
-## 画面遷移の仕組み
-+ 2方式ある
+## 利用方針
++ 単純な画面遷移: Navigator 1.0
++ 複雑な画面遷移: Navigator 2.0
 
+## Navigator 1.0 に関する画面遷移の仕組み
 ### 1. Stack方式
++ Navigatorウィジェット: スタック管理
++ Routeウィジェット: スタックの中身
 + Stackに保存されるのは, Route<T>クラスとその派生クラス
 + Route<T>クラスは画面を抽象化したもの.
-
-### 2. URI方式
-
-## Navigator Version1
-1. Navigator: Stack方式
-2. NamedRoutes: URI方式 非推奨 (> Flutter 3.16.x)
-
-### 1. Navigator
-+ UIスタック方式
 + Route<T>は自分でクラスを作成可能だが, ほとんどのシーンでMaterialPageRouteクラスを利用すれば良い.
-
-#### UIスタック方式
 + StackにRoute投入してをFILOで管理
+```
+|.       |.  |        |
+|.       | → |.       | → 
+| Route1 |.  | Route1 |
+----------   ----------
+```
 
-##### Navigator.push()とNavigator.pop()
+#### Navigator.push()とNavigator.pop()
 + 指定画面への遷移と状態の転送
 + push(): static Future<T> push<T extends Object>(BuildContext context, Route<T> route)
 + pop()で元のルートに戻る
@@ -44,7 +43,7 @@ var ret = await Navigator.push(
           ),
      );
 
-## 記述パターン2
+# 記述パターン2
 var ret = await Navigator.of(context).push(
         MaterialPageRoute(
             builder: (context) {
@@ -56,14 +55,15 @@ var ret = await Navigator.of(context).push(
 
 ### pop
 
-## 記述パターン1
+# 記述パターン1
 Navigator.pop<String>(context, "戻り値");
 
-## 記述パターン2
+# 記述パターン2
 Navigator.of(context).pop<String>("戻り値");
 ```
 
-##### NamedRoutes方式
+### 2. URL方式 (NamedRoutes)
++ 非推奨 (Flutter > 3.x)
 + 各画面にURIと同じ記法のパスをつけて管理する.
 + ルーティング定義は, MaterialAppの1カ所で行う.
 + データを渡す方法は, 1種類.
@@ -75,14 +75,54 @@ Navigator.of(context).pop<String>("戻り値");
 e.g.
 
 ## MaterialApp
-MaterialApp(
-  initialRoute: '/',
-  routes: {
-    '/': (context) => FirstPage(),
-    '/second': (context) => SecondPage(),
-    '/second_with_args': (context) => SecondWithArgPage(),
-  },
+void main() {
+  runApp(
+    MaterialApp(
+      initialRoute: '/',
+        routes: {
+          '/': (context) => FirstPage(),
+          '/second': (context) => SecondPage(),
+          '/second_with_args': (context) => SecondWithArgPage(),
+        },
+    ),
+  );
+}
+
+// もしくはGoRouterを使う.
+// GoRouterは, PageStackではなく, PageStackそのものの入れ替え
+runApp(
+  MaterialApp.router(
+    routerConfig: _router,
+  ),
 );
+
+final _router = GoRouter(
+  routes: [
+    // StackがFirstPageのみ
+    GoRoute(
+      path: "/",
+      builder: (context, state) => FirstPage(),
+    ),
+    // StackがSecondPageのみ
+    GoRoute(
+      path: "/second",
+      builder: (context, state) => SecondPage(state),
+    ),
+    // GoRouteを入れ子構造にすると, go(PageStackの入れ替え)がpush(通常のStack)になる
+    // StackがFourthPageとThirdPageのStackになる
+    GoRoute(
+      path: "/third",
+      builder: (context, state) => ThirdPage(state),
+      routes: [
+        GoRoute(
+          path: "/forth",
+          builder: (context, state) => FourthPage(state),
+        ),
+      ],
+    ],
+  ],
+);
+```
 
 ## pushNamed
 
