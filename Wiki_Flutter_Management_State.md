@@ -18,9 +18,10 @@ UIを動的に変化させたい場合は,<br>
 | 手法 | 公式/3rd | 説明 |
 | :-- | :-- | :-- |
 | StatefulWidget | 公式 | StateクラスとsetState()による方法 |
-| InheritedWidget | 公式 | O(1)で子孫ウィジェットから参照する. dependOnInheritedWidgetOfExactType()とgetElementInheritedOfExactType() |
+| InheritedWidget | 公式 | O(1)で子孫ウィジェットから参照する. dependOnInheritedWidgetOfExactType()とgetElementForInheritedWidgetOfExactType() |
 | StreamBuilder| | 公式 | BLoC (Business Logic of Component)の基礎. デフォルトで非同期処理に対応. |
 | Providerパッケージ | 公式認(3rd) | InheritedWidgetによる状態管理手法をラッピング |
+| Reduxパターン | React系 | 一箇所で状態管理. データの更新方向が一方通行. |
 | Riverpotパッケージ | 3rd | 状態管理手法を完全にFlutterの規則から切り離した独自の手法. React志向. 日本の開発だとこれが多い. |
 
 ## StatefullWidgetによる状態管理
@@ -32,8 +33,22 @@ UIを動的に変化させたい場合は,<br>
 + setStateメソッドには, 状態を変化させる処理を持った関数オブジェクトを渡す.
 
 ```
+<StatefulWidget> --- <State>・・・状態管理
+                        ↑
+                  <ChildWidget>
+                        ↑
+                  <AncestorWidget>・・・setState()
+
+-------------------------------------------------
+<StatefulWidget> --- <State>・・・状態管理
+       ↑                ↑
+  this.child       widget.child・・・setState()
+```
+
+### コード例
+```
 // Widgetはいつ何時でも状態を持たない
-class MyWidget extends StatefullWidget {
+class MyWidget extends StatefulWidget {
   const MyWidget({Key? key}) : super(key: key);
 
   @override
@@ -53,7 +68,7 @@ class _MyState extends State<MyWidget> {
   }
 }
 
-~~
+// 以下, ...のどこか
 
 // 状態変化
 TextField(
@@ -73,12 +88,23 @@ setState(() => {
 ```
 
 ## InheritedWidgetによる状態管理
+```
+   <StatefulWidget> ---- <State>・・・状態管理
+                            ↑ dependOnInheritedWidgetOfExactType() / getElementForInheritedWidgetOfExactType()
+                    <InheritedWidget>
+                       ↑         ↑
+                     <UI_A>.     |
+                                 |
+                               <UI_*>
 
+```
+
+### InheritedWidgetの取得方法
 | メソッドシンボル | 計算時間 | リビルド ｜ 戻り値 | 利用可能タイミング |
 | :-- | :-- | :-- | :-- |
 | findAncestorWidgetOfExactType | O(n) | x | Widgetのサブクラス | initState()呼び出し後 |
 | dependOnInheritedWidgetOfExactType | O(1) | ⚪︎ | InheritedWidgetのサブクラス | - |
-| getElementforInheritedWidgetOfExactType | O(1) | x | InheritedWidgetのサブクラス | - |
+| getElementforInheritedWidgetOfExactType | O(1) | x | InheritedElementクラス | - |
 
 ### findAncestorWidgetOfExactType
 + 祖先に当たるWidgetを検索
@@ -94,6 +120,14 @@ setState(() => {
 + 祖先のInheritedWidgetに対応するElementを取得
 + 計算時間O(1)
 + `Element<T extends InheritedWidget>? getElementForInheritedWidgetOfExactType()`
+
+## StreamBuilderによる状態管理(BLoC)
++ BLoCクラスとしてロジックをUIと分離する.
++ BLoCでは, StreamControllerの*.sink.add()を用いて, streamに状態変数を書き込む.
++ BLoCでは, stream変数(Stream<T>)を外部公開する.
++ BLoCでは, stream変数を更新する非同期関数を定義しておく.
+
+
 
 ## Providerパッケージによる状態管理
 
