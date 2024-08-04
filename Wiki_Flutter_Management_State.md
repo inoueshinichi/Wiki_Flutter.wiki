@@ -17,8 +17,9 @@ UIを動的に変化させたい場合は,<br>
 ## 状態管理手法
 | 手法 | 公式/3rd | 説明 |
 | :-- | :-- | :-- |
-| StatefulWidget | 公式 | - |
-| InheritedWidget | 公式 | - |
+| StatefulWidget | 公式 | StateクラスとsetState()による方法 |
+| InheritedWidget | 公式 | O(1)で子孫ウィジェットから参照する. dependOnInheritedWidgetOfExactType()とgetElementInheritedOfExactType() |
+| StreamBuilder| | 公式 | BLoC (Business Logic of Component)の基礎. デフォルトで非同期処理に対応. |
 | Providerパッケージ | 公式認(3rd) | InheritedWidgetによる状態管理手法をラッピング |
 | Riverpotパッケージ | 3rd | 状態管理手法を完全にFlutterの規則から切り離した独自の手法. React志向. 日本の開発だとこれが多い. |
 
