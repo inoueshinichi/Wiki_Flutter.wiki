@@ -150,6 +150,7 @@ Consumer(
 ```
 
 ## プロバイダに別名をつける
++ リファクタリングに役立つ
 ```
 final fooProvider = StateProvider.family<int,int>((Ref ref, int value) => value);
 final barProvider = StateProvider<int>((Ref ref) => throw UnimplementedError());
@@ -164,6 +165,43 @@ ProviderScope(
     },
   ),
 );
+```
+
+## プロバイダーを上書きする
++ リファクタリングに役立つ
+```
+final fooProvider = StateProvider<int>((Ref ref) => 0);
+
+ProviderScope(
+  overrides: [
+    fooProvider.overrideWith((Ref ref) => 100),
+  ],
+  child: Consumer(
+    builder: (BuildContext context WidgetRef ref, Widget child) {
+      return Text(ref.watch(fooProvider);
+    },
+  ),
+);
+```
+
+## autoDispose
++ 利用されなくなったプロバイダーをGCで自動削除する
++ また, onDispose()で削除するときにコールバックを設定できる.
+
+### e.g.
++ HTTPリクエストが完了する前にプロバイダーが削除されそうな際, リクエストをキャンセルする用途など.
+```
+final fooProvider = FutureProvider.autoDispose<Foo>((Ref ref) async {
+  // HTTPリクエストをキャンセルするのに使用するトークン
+  final token = CancelToken();
+  
+  // プロバイダーが削除されたら呼ばれるコールバックでHTTPリクエストをキャンセルする.
+  ref.autoDispose(() => token.cancel());
+
+  var res = await Dio().get('https://domain/your/path/to', cancelToken: token);
+
+  return Foo.fromResponse(res);
+});
 ```
 
 ## Provider
