@@ -17,7 +17,7 @@ UIを動的に変化させたい場合は,<br>
 ## 状態管理手法
 | 手法 | 公式/3rd | 説明 |
 | :-- | :-- | :-- |
-| StatefulWidget | 公式 | StateクラスとsetState()による方法 |
+| StatefulWidget + setState()とコンストラクタ引数 | 公式 | ReactのPropsと同じ考え方 |
 | InheritedWidget | 公式 | O(1)で子孫ウィジェットから参照する. dependOnInheritedWidgetOfExactType()とgetElementForInheritedWidgetOfExactType() |
 | InheritedModel | 公式 | InheritedWidgetのサブクラス. InheritedWidgetによる変更を購読している子孫ウィジェットの中で, 一部のウィジットのみに変更を通知したい場合に使用する. |
 | StreamBuilder| 公式 | BLoC (Business Logic of Component)の基礎. デフォルトで非同期処理に対応. |
@@ -25,7 +25,7 @@ UIを動的に変化させたい場合は,<br>
 | Reduxパターン | 3rd | 一箇所で状態管理. データの更新方向が一方通行. |
 | Riverpotパッケージ | 3rd | 状態管理手法を完全にFlutterの規則から切り離した独自の手法. React志向. 日本の開発だとこれが多い. |
 
-## StatefulWidgetによる状態管理
+## StatefulWidget + setState() + コンストラクタ引数 による状態管理
 + StatefulWidgetを継承したウィジェットクラスは不変なオブジェクト(Stateless)
 + 必ず1対1でStateオブジェクトを生成するメソッドを持つ.
 + buildメソッドはStateオブジェクトが担当する.
@@ -98,7 +98,7 @@ setState(() => {
                                  |
                                <UI_*>
 
-// StatefulWidgetクラスにIhneritedWidgetクラス経由でStateクラスを参照する関数of()を実装する
+// StatefulWidgetクラスにInheritedWidgetクラス経由でStateクラスを参照する関数of()を実装する
 e.g.
 class MyStatefulWidget extends StatefulWidget {
   MyStatefulWidget({
@@ -111,12 +111,14 @@ class MyStatefulWidget extends StatefulWidget {
 
   static MyState of(BuildContext context, {bool rebuild = true}) {
     if (rebuild) {
-      MyInheritedwidget? inherited = context.dependOnInheritedWidgetOfExactType<MyInheritedWidget>()
-      return inherited!.data;
+      MyInheritedwidget? inheritedWid = context.dependOnInheritedWidgetOfExactType<MyInheritedWidget>();
+      return inheritedWid!.data;
     }
 
     // リビルドされない
-    In
+    InheritedElement? inheritedElem = const.getElementForInheritedWidgetOfExactType<MyInheritedWidget>();
+    MyInheritedWidget inheritedWid = inheritedElem!.widget as MyInheritedWidget;
+    return inheritedWid.data;
 ```
 
 ### InheritedWidgetの取得方法
@@ -146,6 +148,12 @@ class MyStatefulWidget extends StatefulWidget {
 
 ## InheritedModelによる状態管理
 + 文字列キー(aspect)を送信元のUIから送って, aspectに該当する子孫ウィジェットだけに更新を伝える.
++ フィルタリング関数of()が下記に変わる
+```
+// MyStatefulWidget
+static MyState of(BuildContext context, String aspect) {
+  return InheritedModel.inheritFrom<MyInheritedWidget>(context, aspect: aspect)!.data;
+```
 
 
 ## StreamBuilderによる状態管理(BLoC)
