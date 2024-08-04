@@ -45,6 +45,24 @@ Consumer(
     },
   ),
 );
+
+// ref.refresh
+Consumer(
+  builder: (BuildContext context, WidgetRef ref, Widget child) {
+    return ElevatedButton(
+      onPress: () => ref.refresh(SomeProvider),
+      child: const Text('Reset provider'),
+    );
+  },
+);
+
+// ref.invalidate
+Consumer(
+  builder: (BuildContext context, WidgetRef ref, Widget child) {
+    onPress: () => ref.refresh(SomeProvider),
+    child: const Text('Invalidate provider'),
+  },
+);
 ```
 
 ## Providerアクセス時のリビルド条件を制御する
