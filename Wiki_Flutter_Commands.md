@@ -46,5 +46,46 @@ $ sudo xcodebuild -license // ライセンスに同意
 ## パッケージをインストールする
 + `$ flutter pub add {package_name}`
 
+## ファイルから環境変数を参照する
++ `$ flutter run --dart-define-from-file=./your/path/to/env.json`
 
+```
+// コード内からの参照
+const value = [String|int|double|...].fromEnviron("./your/path/to/env.json")
+```
 
+## コードジェネレータ
+### パッケージの追加
++ `$ flutter pub add --dev build_runner`
+### 実行
++ `$ flutter package pub run build_runner build`
+
+## SVG画像の連携
++ SVG画像ファイルの自動生成
++ flutter_svgパッケージの追加. `$ flutter pub add --dev flutter_svg`
+
+### 設定
+```
+// pubspec.yaml
+~~
+assets:
+     - assets/
+
+flutter_gen:
+  integrations: 
+    flutter_svg: true
+```
+
+### 連携パッケージ
++ アセットファイルの自動生成
++ flutter_genパッケージの追加. `$ flutter pub add --dev flutter_gen_runner`
+
+```
+assets-|
+       |-2x-|
+       |    |-128x128.png
+       |
+       |-3x-|-192x192.png
+       |
+       |-64x64.png // 1x
+```
