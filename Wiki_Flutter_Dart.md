@@ -5,6 +5,57 @@
 ## 参考
 + DartPad: https://dartpad.dartlang.org/
 
+## 勘所
+### finalは宣言時に初期化しなくてもOK
+```
+final int number;
+```
+
+### lateはコンパイラの対象から外れる
++ 使用されるかわからない変数や初期化のコストが高い場合に効果的
+
+### イミュータブルなList
+```
+final baseList = [0,1,2,3];
+final fixedLengthList = List.umodifiable(baseList);
+```
+
+### タプル Record
++ イミュータブル
++ 名前付きフィールド
++ 位置フィールド
+
+```
+// 名前付きフィールド
+final ({int price, String name}) record = (price: 300, name: 'tiny-tank');
+
+// 位置フィールド
+final (int price, String name) record = (300, 'tiny-tank');
+
+// 名前付きフィールド + 位置フィールド
+final record1 = (price: 300, name: 'tiny-tank', 34);
+final (int age, { int: price, String: name }) record2 = redord1;
+```
+
+### dynamicよりObject?またはObjectを積極的に使用する
++ dynamicはコンパイラチェックが一切関与しない.
+
+### カスケード記法
+```
+final sb = String.Buffer()
+             ..write("Hello"); // StringBuffer()
+
+print(sb.toString())
+```
+
+### スプレッド演算子
+```
+final list1 = [0,1,2,3];
+final list2 = [-1, ...list1]; // [-1,0,1,2,3]
+```
+
+
+
 ## 数値型
 + `int`と`double`は, `num`のサブタイプ.
 ```
