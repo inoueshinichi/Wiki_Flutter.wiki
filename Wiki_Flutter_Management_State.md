@@ -20,7 +20,7 @@ UIを動的に変化させたい場合は,<br>
 | StatefulWidget + setState()とコンストラクタ引数 | 公式 | ReactのPropsと同じ考え方 |
 | InheritedWidget | 公式 | O(1)で子孫ウィジェットから参照する. dependOnInheritedWidgetOfExactType()とgetElementForInheritedWidgetOfExactType() |
 | InheritedModel | 公式 | InheritedWidgetのサブクラス. InheritedWidgetによる変更を購読している子孫ウィジェットの中で, 一部のウィジットのみに変更を通知したい場合に使用する. |
-| StreamBuilder| 公式 | BLoC (Business Logic of Component)の基礎. デフォルトで非同期処理に対応. |
+| StreamBuilder| 公式 | BLoC (Business Logic of Component)の基礎. デフォルトで非同期処理に対応. StreamBuilderは, StatefulWidgetのサブクラス. |
 | Providerパッケージ | 公式認(3rd) | InheritedWidgetによる状態管理手法をラッピング |
 | Reduxパターン | 3rd | 一箇所で状態管理. データの更新方向が一方通行. |
 | Riverpotパッケージ | 3rd | 状態管理手法を完全にFlutterの規則から切り離した独自の手法. React志向. 日本の開発だとこれが多い. |
@@ -143,9 +143,6 @@ class MyStatefulWidget extends StatefulWidget {
 + 計算時間O(1)
 + `Element<T extends InheritedWidget>? getElementForInheritedWidgetOfExactType()`
 
-```
-
-
 ## InheritedModelによる状態管理
 + 文字列キー(aspect)を送信元のUIから送って, aspectに該当する子孫ウィジェットだけに更新を伝える.
 + フィルタリング関数of()が下記に変わる
@@ -164,7 +161,71 @@ static MyState of(BuildContext context, String aspect) {
 + UI側では, StreamBuilderを使う.
 + UI側では, StreamBuilderを利用したUIのみが更新されるので再描画の効率がとても高い.
 
+```
+// Process (Interface)
+class CountRepository {
+  Future<int> fetch() {
+    return Future.delayed(const Duration(seconds: 1)).then((_) {
+      return 1;
+    });
+  }
+}
 
+// BLoC
+class CounterBloc {
+  final CountRepository _repository;
+  final _valueController = StreamController<int>();
+  final _loadingController = StreamController<bool>();
+  Stream<int> get value => _valueController.stream;
+  Stream<bool> get isLoading => _loadingController.stream;
+  int _counter = 0;
+
+  CounterBloc(this._repository) {
+    _valueController.sink.add(_counter);
+    _loadingController.sink.add(false);
+  }
+
+  void incrementCounter() async {
+    _loadingController.sink.add(true);
+    var increaseCount = await _repository.fetch().whenComplete(() {
+      _loadingController.sink.add(false);
+    });
+    _counter += increaseCount;
+    _valueController.sink.add(_counter);
+  }
+
+  void dispose() {
+    _valueController.close();
+    _loadingController.close();
+  }
+}
+
+~~~
+
+// Blocクラスの初期化
+@override
+void initState() {
+  super.initState();
+  counterBloc = CounterBloc(CountRepository());
+}
+
+~~
+
+// StreamBuilderの利用@更新UI
+@override
+Widget build(BuildContext context) {
+  return StreamBuilder<int>(
+    //initialData: 0,
+    stream: counterBloc.value, // Stream<int>
+    builder: (BuildContext context, AsyncSnapshot<int> snapshot) {
+      return Text(
+        "${snapshot.data}",
+        style: Theme.of(context).textTheme.displayMedium,
+      );
+    }
+  );
+}
+```
 
 ## Providerパッケージによる状態管理
 
