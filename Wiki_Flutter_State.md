@@ -1,5 +1,9 @@
 # Flutterにおける状態管理
 
+## 状態管理手法
++ Riverpod
++ Redux
+
 
 ## Reduxパターン
 ### プラグイン(パッケージ)
