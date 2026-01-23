@@ -1,8 +1,5 @@
 # Flutterコマンドの基本
 
-## 参考
-+
-
 
 ## 環境構築
 
@@ -12,8 +9,8 @@ $ echo "export PATH=\"\$PATH:your/path/to/flutter/bin\"" >> ~/.bash/profile
 $ source ~/.bash_profile
 ```
 
-### 基本
-+ `$ flutter doctor`
+### 環境チェック
++ `flutter doctor`
 
 ### Android SDKの登録
 + `$ flutter config --android-studio-dir {android_studio_dir}`
@@ -29,7 +26,7 @@ $ sudo xcodebuild -license // ライセンスに同意
 ```
 
 ## プロジェクトの作成
-+ `$ flutter create {project_name}`
++ `flutter create {project_name}`
 
 ### オプション
 | オプション | 説明 |
@@ -40,29 +37,54 @@ $ sudo xcodebuild -license // ライセンスに同意
 | `--org {app-id}` | AndroidならパッケージやapplicationId, iOSならBundle Identifierとして利用される. e.g. `com.shinichi.inoue` |
 | `--description` | pubspec.yamlのdescriptionやREADME.mdに記述される. |
 
-## プロジェクトのビルド＆実行
-+ `$ flutter run your/path/to/project`
+### プロジェクトのビルド＆実行
++ `flutter run your/path/to/project`
 
-## パッケージをインストールする
-+ `$ flutter pub add {package_name}`
 
-## ファイルから環境変数を参照する
-+ `$ flutter run --dart-define-from-file=./your/path/to/env.json`
+## パッケージ管理
+
+### パッケージのリポジトリの追加
++ `flutter pub add [--dev] {package}`
+
+### パッケージのインストール
++ `flutter pub get`
+
+### パッケージの更新
+1. `flutter pub outdated`
+2. `flutter pub upgrade {package}`
+
+### セマンティックバージョニング
++ major.minor.patch
++ 互換性のない変更(破壊的変更)が加わった際は, majorを上げる.
++ `1.0.0`: 未満はどんな変更でもありえる.
++ `^2.1.0`: 2.1.0以上. 互換性のある限り最新版を導入する.
++ `>=2.1.0 <3.0.0`: 2.1.0以上, 3.0.0未満
++ `<2.1.0`: 2.1.0未満
++ `>2.0.0`: 2.0.0より新しい
++ `2.0.0`: 2.0.0にバージョンを固定
++ `any`:どんなバージョンでもOK
+
+## 開発
+
+### ファイルから環境変数を参照する
++ `flutter run --dart-define-from-file=./your/path/to/env.json`
 
 ```
 // コード内からの参照
 const value = [String|int|double|...].fromEnviron("./your/path/to/env.json")
 ```
 
-## コードジェネレータ
-### パッケージの追加
-+ `$ flutter pub add --dev build_runner`
-### 実行
-+ `$ flutter package pub run build_runner build`
+### コードジェネレータ
 
-## SVG画像の連携
+#### パッケージの追加
++ `flutter pub add --dev build_runner`
+
+#### 実行
++ `flutter package pub run build_runner build`
+
+### SVG画像の連携
 + SVG画像ファイルの自動生成
-+ flutter_svgパッケージの追加. `$ flutter pub add --dev flutter_svg`
++ flutter_svgパッケージの追加. `flutter pub add --dev flutter_svg`
 
 ### 設定
 ```
